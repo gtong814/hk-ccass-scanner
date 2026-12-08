@@ -81,101 +81,70 @@ BROKER_MAP = {
 
 
 # ==========================================
-# 2. 港交所 CCASS 數據抓取（支援 Token 重用與超時重試）
+# 2. 港交所 CCASS 數據抓取
 # ==========================================
-def get_hkex_tokens(session: requests.Session) -> dict | None:
+def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -> tuple[pd.DataFrame, bool]:
     try:
-        res = session.get(HKEX_URL, headers=HEADERS, timeout=(10, 20))
-        res.raise_for_status()
-        soup = BeautifulSoup(res.text, "html.parser")
-        vs = soup.find("input", {"id": "__VIEWSTATE"})
-        vsg = soup.find("input", {"id": "__VIEWSTATEGENERATOR"})
-        ev = soup.find("input", {"id": "__EVENTVALIDATION"})
-        return {
-            "__VIEWSTATE": vs["value"] if vs else "",
-            "__VIEWSTATEGENERATOR": vsg["value"] if vsg else "",
-            "__EVENTVALIDATION": ev["value"] if ev else "",
+        res_get = session.get(HKEX_URL, headers=HEADERS, timeout=(6, 10))
+        res_get.raise_for_status()
+        soup = BeautifulSoup(res_get.text, "html.parser")
+
+        viewstate = soup.find("input", {"id": "__VIEWSTATE"})
+        viewstategen = soup.find("input", {"id": "__VIEWSTATEGENERATOR"})
+        eventval = soup.find("input", {"id": "__EVENTVALIDATION"})
+
+        payload = {
+            "__EVENTTARGET": "",
+            "__EVENTARGUMENT": "",
+            "__VIEWSTATE": viewstate["value"] if viewstate else "",
+            "__VIEWSTATEGENERATOR": viewstategen["value"] if viewstategen else "",
+            "__EVENTVALIDATION": eventval["value"] if eventval else "",
+            "today": datetime.now().strftime("%Y%m%d"),
+            "sortBy": "shareholding",
+            "sortDirection": "desc",
+            "alertMsg": "",
+            "txtShareholdingDate": date_str,
+            "txtStockCode": stock_code.zfill(5),
+            "txtStockName": "",
+            "txtParticipantID": "",
+            "txtParticipantName": "",
+            "btnSearch": "Search",
         }
+
+        res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=(6, 12))
+        res_post.raise_for_status()
+        post_soup = BeautifulSoup(res_post.text, "html.parser")
+
+        rows = []
+        table = post_soup.find("table", class_="table-scroll")
+        if not table or not table.find("tbody"):
+            return pd.DataFrame(), True
+
+        for tr in table.find("tbody").find_all("tr"):
+            pid_td = tr.find("td", class_="col-participant-id")
+            sh_td = tr.find("td", class_="col-shareholding")
+            if not pid_td or not sh_td:
+                continue
+
+            pid_body = pid_td.find("div", class_="mobile-list-body")
+            sh_body = sh_td.find("div", class_="mobile-list-body")
+            broker_id = pid_body.get_text(strip=True) if pid_body else pid_td.get_text(strip=True)
+            shares_txt = sh_body.get_text(strip=True) if sh_body else sh_td.get_text(strip=True)
+
+            shares_clean = re.sub(r"[^\d]", "", shares_txt)
+            if broker_id and shares_clean:
+                rows.append({
+                    "stock_code": stock_code.zfill(5),
+                    "ccass_date": date_str.replace("/", "-"),
+                    "broker_id": broker_id,
+                    "shares": int(shares_clean),
+                })
+
+        return pd.DataFrame(rows), True
+
     except Exception as exc:
-        print(f"[WARN] Failed to load HKEX initial page: {exc}", flush=True)
-        return None
-
-
-def fetch_ccass_day(
-    session: requests.Session,
-    tokens: dict,
-    stock_code: str,
-    date_str: str,
-    retries: int = 2,
-) -> tuple[pd.DataFrame, bool]:
-    payload = {
-        "__EVENTTARGET": "",
-        "__EVENTARGUMENT": "",
-        "__VIEWSTATE": tokens["__VIEWSTATE"],
-        "__VIEWSTATEGENERATOR": tokens["__VIEWSTATEGENERATOR"],
-        "__EVENTVALIDATION": tokens["__EVENTVALIDATION"],
-        "today": datetime.now().strftime("%Y%m%d"),
-        "sortBy": "shareholding",
-        "sortDirection": "desc",
-        "alertMsg": "",
-        "txtShareholdingDate": date_str,
-        "txtStockCode": stock_code.zfill(5),
-        "txtStockName": "",
-        "txtParticipantID": "",
-        "txtParticipantName": "",
-        "btnSearch": "Search",
-    }
-
-    for attempt in range(1, retries + 1):
-        try:
-            res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=(10, 25))
-            res_post.raise_for_status()
-            post_soup = BeautifulSoup(res_post.text, "html.parser")
-
-            vs = post_soup.find("input", {"id": "__VIEWSTATE"})
-            vsg = post_soup.find("input", {"id": "__VIEWSTATEGENERATOR"})
-            ev = post_soup.find("input", {"id": "__EVENTVALIDATION"})
-            if vs and vs.get("value"):
-                tokens["__VIEWSTATE"] = vs["value"]
-            if vsg and vsg.get("value"):
-                tokens["__VIEWSTATEGENERATOR"] = vsg["value"]
-            if ev and ev.get("value"):
-                tokens["__EVENTVALIDATION"] = ev["value"]
-
-            rows = []
-            table = post_soup.find("table", class_="table-scroll")
-            if not table or not table.find("tbody"):
-                return pd.DataFrame(), True
-
-            for tr in table.find("tbody").find_all("tr"):
-                pid_td = tr.find("td", class_="col-participant-id")
-                sh_td = tr.find("td", class_="col-shareholding")
-                if not pid_td or not sh_td:
-                    continue
-
-                pid_body = pid_td.find("div", class_="mobile-list-body")
-                sh_body = sh_td.find("div", class_="mobile-list-body")
-                broker_id = pid_body.get_text(strip=True) if pid_body else pid_td.get_text(strip=True)
-                shares_txt = sh_body.get_text(strip=True) if sh_body else sh_td.get_text(strip=True)
-
-                shares_clean = re.sub(r"[^\d]", "", shares_txt)
-                if broker_id and shares_clean:
-                    rows.append({
-                        "stock_code": stock_code.zfill(5),
-                        "ccass_date": date_str.replace("/", "-"),
-                        "broker_id": broker_id,
-                        "shares": int(shares_clean),
-                    })
-
-            return pd.DataFrame(rows), True
-
-        except Exception as exc:
-            if attempt < retries:
-                time.sleep(2.5)
-            else:
-                print(f"[WARN] Failed CCASS fetch for {stock_code} on {date_str}: {exc}", flush=True)
-
-    return pd.DataFrame(), False
+        print(f"[WARN] Failed CCASS fetch for {stock_code} on {date_str}: {exc}", flush=True)
+        return pd.DataFrame(), False
 
 
 # ==========================================
@@ -210,9 +179,6 @@ def analyze_stock(
     if price_df.empty or ccass_df.empty or len(price_df) < window + 3:
         return None
 
-    ccass_df = ccass_df.copy()
-    ccass_df["shares"] = pd.to_numeric(ccass_df["shares"], errors="coerce").fillna(0).astype("int64")
-    
     trading_dates = price_df["trade_date"].sort_values().unique()
     date_map = {trading_dates[i]: trading_dates[i - 2] for i in range(2, len(trading_dates))}
 
@@ -564,10 +530,6 @@ def main() -> None:
     else:
         history_df = pd.DataFrame(columns=["stock_code", "ccass_date", "broker_id", "shares"])
 
-    now_hkt = datetime.utcnow() + timedelta(hours=8)
-    today_str = now_hkt.strftime("%Y-%m-%d")
-    skip_today = now_hkt.hour < 18
-
     session = requests.Session()
     results = []
     new_frames = []
@@ -585,30 +547,23 @@ def main() -> None:
         existing_dates = set(
             history_df.loc[history_df["stock_code"] == code, "ccass_date"].unique()
         )
-        missing_dates = [
-            d for d in recent_dates
-            if d not in existing_dates and not (skip_today and d == today_str)
-        ]
+        missing_dates = [d for d in recent_dates if d not in existing_dates]
 
-        if missing_dates and not blocked:
-            tokens = get_hkex_tokens(session)
-            if not tokens:
-                consecutive_failures += 1
-            else:
-                for d in missing_dates:
-                    ccass_day, ok = fetch_ccass_day(session, tokens, code, d.replace("-", "/"))
-                    print(f"  -> {code}.HK ({d}): {len(ccass_day)} rows", flush=True)
-                    if ok:
-                        consecutive_failures = 0
-                        if not ccass_day.empty:
-                            new_frames.append(ccass_day)
-                    else:
-                        consecutive_failures += 1
-                        if consecutive_failures >= 6:
-                            print("[ERROR] HKEXnews timed out 6 times in a row. Saving partial cache.", flush=True)
-                            blocked = True
-                            break
-                    time.sleep(random.uniform(1.0, 2.0))
+        if not blocked:
+            for d in missing_dates:
+                ccass_day, ok = fetch_ccass_day(session, code, d.replace("-", "/"))
+                print(f"  -> {code}.HK ({d}): {len(ccass_day)} rows", flush=True)
+                if ok:
+                    consecutive_failures = 0
+                    if not ccass_day.empty:
+                        new_frames.append(ccass_day)
+                else:
+                    consecutive_failures += 1
+                    if consecutive_failures >= 5:
+                        print("[ERROR] HKEXnews timed out 5 times in a row. Saving partial cache and stopping.", flush=True)
+                        blocked = True
+                        break
+                time.sleep(random.uniform(0.9, 1.8))
 
         stock_ccass = history_df[history_df["stock_code"] == code]
         if new_frames:
@@ -631,7 +586,7 @@ def main() -> None:
         history_df.to_csv(HISTORY_FILE, index=False)
         print(f"[INFO] Saved updated CCASS cache to {HISTORY_FILE}", flush=True)
 
-    updated_at = now_hkt.strftime("%Y-%m-%d %H:%M")
+    updated_at = (datetime.utcnow() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")
     generate_html(results, updated_at)
 
 
