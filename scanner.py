@@ -24,7 +24,7 @@ WATCHLIST = [
 ]
 
 LOOKBACK_WINDOW = 5          # Rolling trading days for accumulation check
-BOOTSTRAP_DAYS = 6           # Trading days to fetch on first run
+BOOTSTRAP_DAYS = 8           # Fetch 8 trading days so at least 6 diff days remain
 DATA_DIR = Path("data")
 HISTORY_FILE = DATA_DIR / "ccass_history.csv"
 DOCS_DIR = Path("docs")
@@ -70,7 +70,7 @@ def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -
     Returns (DataFrame, success_flag).
     """
     try:
-        res_get = session.get(HKEX_URL, headers=HEADERS, timeout=(5, 8))
+        res_get = session.get(HKEX_URL, headers=HEADERS, timeout=(6, 10))
         res_get.raise_for_status()
         soup = BeautifulSoup(res_get.text, "html.parser")
 
@@ -79,7 +79,7 @@ def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -
         eventval = soup.find("input", {"id": "__EVENTVALIDATION"})
 
         payload = {
-            "__EVENTTARGET": "btnSearch",
+            "__EVENTTARGET": "",
             "__EVENTARGUMENT": "",
             "__VIEWSTATE": viewstate["value"] if viewstate else "",
             "__VIEWSTATEGENERATOR": viewstategen["value"] if viewstategen else "",
@@ -87,11 +87,16 @@ def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -
             "today": datetime.now().strftime("%Y%m%d"),
             "sortBy": "shareholding",
             "sortDirection": "desc",
+            "alertMsg": "",
             "txtShareholdingDate": date_str,
             "txtStockCode": stock_code.zfill(5),
+            "txtStockName": "",
+            "txtParticipantID": "",
+            "txtParticipantName": "",
+            "btnSearch": "Search",
         }
 
-        res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=(5, 10))
+        res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=(6, 12))
         res_post.raise_for_status()
         post_soup = BeautifulSoup(res_post.text, "html.parser")
 
@@ -158,7 +163,8 @@ def analyze_stock(price_df: pd.DataFrame, ccass_df: pd.DataFrame, window: int = 
 
     df = ccass_df.copy()
     df = df.sort_values(["broker_id", "ccass_date"])
-    df["net_change"] = df.groupby("broker_id")["shares"].diff().fillna(0)
+    df["net_change"] = df.groupby("broker_id")["shares"].diff()
+    df = df.dropna(subset=["net_change"])
     df["trade_date"] = df["ccass_date"].map(date_map)
     df = df.dropna(subset=["trade_date"])
 
@@ -347,8 +353,8 @@ def main() -> None:
 
         if not blocked:
             for d in missing_dates:
-                print(f"  -> Fetching CCASS {code}.HK ({d})...", flush=True)
                 ccass_day, ok = fetch_ccass_day(session, code, d.replace("-", "/"))
+                print(f"  -> {code}.HK ({d}): {len(ccass_day)} rows", flush=True)
                 if ok:
                     consecutive_failures = 0
                     if not ccass_day.empty:
@@ -356,7 +362,7 @@ def main() -> None:
                 else:
                     consecutive_failures += 1
                     if consecutive_failures >= 4:
-                        print("[ERROR] HKEXnews timed out 4 times in a row (likely rate-limiting cloud IP). Stopping further scraping.", flush=True)
+                        print("[ERROR] HKEXnews timed out 4 times in a row. Stopping further scraping.", flush=True)
                         blocked = True
                         break
                 time.sleep(random.uniform(1.0, 2.0))
