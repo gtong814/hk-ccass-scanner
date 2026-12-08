@@ -210,6 +210,9 @@ def analyze_stock(
     if price_df.empty or ccass_df.empty or len(price_df) < window + 3:
         return None
 
+    ccass_df = ccass_df.copy()
+    ccass_df["shares"] = pd.to_numeric(ccass_df["shares"], errors="coerce").fillna(0).astype("int64")
+    
     trading_dates = price_df["trade_date"].sort_values().unique()
     date_map = {trading_dates[i]: trading_dates[i - 2] for i in range(2, len(trading_dates))}
 
