@@ -1,51 +1,506 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HKEX CCASS Stealth Accumulation Scanner</title>
+  <title>港股通 CCASS 隱蔽吸籌與集中度監控</title>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0d1117; color: #e6edf3; margin: 0; padding: 24px;
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --up: #3fb950;
+      --down: #f85149;
     }
-    .container { max-width: 1100px; margin: 0 auto; }
-    h1 { margin: 0 0 6px 0; font-size: 1.6rem; }
-    .meta { color: #8b949e; font-size: 0.9rem; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; background: #161b22; border-radius: 8px; overflow: hidden; }
-    th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid #30363d; font-size: 0.92rem; }
-    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:last-child, td:last-child { text-align: left; }
-    th { background: #21262d; color: #8b949e; font-weight: 600; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg); color: var(--text); margin: 0; padding: 20px;
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+    h1 { margin: 0 0 6px 0; font-size: 1.55rem; }
+    .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.82rem; margin-bottom: 4px; }
+    .kpi-val { font-size: 1.4rem; font-weight: 700; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-bottom: 14px;
+    }
+    .btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 0.86rem;
+    }
+    .btn.active { border-color: var(--up); color: var(--up); background: rgba(63, 185, 80, 0.12); font-weight: 600; }
+    .search-box {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 6px; font-size: 0.86rem; margin-left: auto; min-width: 210px;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); white-space: nowrap; }
+    th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th.text-left, td.text-left { text-align: left; }
+    th {
+      background: #21262d; color: var(--muted); font-weight: 600;
+      cursor: pointer; user-select: none;
+    }
+    th:hover { color: var(--text); }
     tr:hover { background: #1f242c; }
-    .up { color: #3fb950; font-weight: 600; }
-    .down { color: #f85149; font-weight: 600; }
-    .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 700; }
-    .badge.signal { background: rgba(63, 185, 80, 0.2); color: #3fb950; border: 1px solid #3fb950; }
-    .badge.neutral { background: #21262d; color: #8b949e; }
+    .up { color: var(--up); font-weight: 600; }
+    .down { color: var(--down); font-weight: 600; }
+    .sector-tag {
+      display: inline-block; margin-left: 6px; padding: 2px 6px;
+      font-size: 0.74rem; border-radius: 4px; background: #21262d; color: var(--muted);
+    }
+    .badge { padding: 3px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 700; }
+    .badge.signal { background: rgba(63, 185, 80, 0.2); color: var(--up); border: 1px solid var(--up); }
+    .badge.neutral { background: #21262d; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>HKEX CCASS Stealth Accumulation Scanner</h1>
-    <div class="meta">Last updated: 2026-12-08 14:31 HKT | Rolling Window: 5 Trading Days (T+2 Aligned, Transfer Filtered)</div>
-    <table>
-      <thead>
-        <tr>
-          <th>Stock</th>
-          <th>T-Date</th>
-          <th>Close</th>
-          <th>5D Chg</th>
-          <th>Smart Money / Vol</th>
-          <th>Inst Net (Sh)</th>
-          <th>North Net (Sh)</th>
-          <th>Retail Net (Sh)</th>
-          <th>Status</th>
+    <h1>港股通 CCASS 隱蔽吸籌與集中度監控儀表板</h1>
+    <div class="meta">最後更新：2026-12-08 14:59 HKT ｜ 滾動窗口：5 個交易日（已對齊 T+2 交收並過濾射倉轉倉雜訊）</div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">監控標的總數</div>
+        <div class="kpi-val">20 隻</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">觸發「隱蔽吸籌」訊號</div>
+        <div class="kpi-val up">0 隻</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CR10 集中度上升</div>
+        <div class="kpi-val up">12 隻</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn active" onclick="filterRows('all', this)">全部標的</button>
+      <button class="btn" onclick="filterRows('signal', this)">僅看隱蔽吸籌</button>
+      <button class="btn" onclick="filterRows('cr10', this)">CR10 集中度上升</button>
+      <input type="text" class="search-box" id="searchInput" placeholder="搜尋代號、名稱或板塊..." onkeyup="applySearch()" />
+    </div>
+
+    <div class="table-wrap">
+      <table id="ccassTable">
+        <thead>
+          <tr>
+            <th class="text-left" onclick="sortTable(0, false)">股票 / 板塊 ⇅</th>
+            <th class="text-left" onclick="sortTable(1, false)">T 交易日 ⇅</th>
+            <th onclick="sortTable(2, true)">收市價 ⇅</th>
+            <th onclick="sortTable(3, true)">5日漲跌 ⇅</th>
+            <th onclick="sortTable(4, true)">主力淨買/成交 ⇅</th>
+            <th onclick="sortTable(5, true)">CR10 集中度 ⇅</th>
+            <th onclick="sortTable(6, true)">CR10 5日變化 ⇅</th>
+            <th onclick="sortTable(7, true)">外資淨變動(股) ⇅</th>
+            <th onclick="sortTable(8, true)">北水淨變動(股) ⇅</th>
+            <th onclick="sortTable(9, true)">散戶淨變動(股) ⇅</th>
+            <th class="text-left">狀態</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr data-signal="0" data-cr10="1" data-search="01093 石藥集團 生物醫藥">
+            <td class="text-left">
+                <strong>01093.HK</strong> 石藥集團
+                <span class="sector-tag">生物醫藥</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="8.6200">8.62</td>
+            <td class="up" data-val="12.3859">+12.39%</td>
+            <td class="up" data-val="7.1222">+7.12%</td>
+            <td data-val="92.3672">92.37%</td>
+            <td class="up" data-val="0.1485">+0.15%</td>
+            <td data-val="65501987">+65,501,987</td>
+            <td data-val="-36138638">-36,138,638</td>
+            <td class="down" data-val="-2418503">-2,418,503</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
         </tr>
-      </thead>
-      <tbody>
-        <tr><td colspan="9" style="text-align:center;">No data available yet (HKEX may have rate-limited this run).</td></tr>
-      </tbody>
-    </table>
+        
+        <tr data-signal="0" data-cr10="1" data-search="01177 中國生物製藥 生物醫藥">
+            <td class="text-left">
+                <strong>01177.HK</strong> 中國生物製藥
+                <span class="sector-tag">生物醫藥</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="6.1600">6.16</td>
+            <td class="up" data-val="15.1402">+15.14%</td>
+            <td class="up" data-val="6.3096">+6.31%</td>
+            <td data-val="91.2104">91.21%</td>
+            <td class="up" data-val="0.3301">+0.33%</td>
+            <td data-val="93365039">+93,365,039</td>
+            <td data-val="-56239401">-56,239,401</td>
+            <td class="down" data-val="-12692491">-12,692,491</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="03690 美團 科技">
+            <td class="text-left">
+                <strong>03690.HK</strong> 美團
+                <span class="sector-tag">科技</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="64.9500">64.95</td>
+            <td class="up" data-val="3.5885">+3.59%</td>
+            <td class="up" data-val="5.7825">+5.78%</td>
+            <td data-val="86.6873">86.69%</td>
+            <td class="up" data-val="0.3974">+0.40%</td>
+            <td data-val="-10471431">-10,471,431</td>
+            <td data-val="26780542">+26,780,542</td>
+            <td class="down" data-val="-2464293">-2,464,293</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="09660 地平線機器人 AI/智駕">
+            <td class="text-left">
+                <strong>09660.HK</strong> 地平線機器人
+                <span class="sector-tag">AI/智駕</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="3.0500">3.05</td>
+            <td class="up" data-val="7.3944">+7.39%</td>
+            <td class="up" data-val="5.0361">+5.04%</td>
+            <td data-val="81.5210">81.52%</td>
+            <td class="up" data-val="0.3782">+0.38%</td>
+            <td data-val="110312127">+110,312,127</td>
+            <td data-val="-60553800">-60,553,800</td>
+            <td class="down" data-val="-11659217">-11,659,217</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="09880 優必選 機械人">
+            <td class="text-left">
+                <strong>09880.HK</strong> 優必選
+                <span class="sector-tag">機械人</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="63.0000">63.00</td>
+            <td class="up" data-val="17.5373">+17.54%</td>
+            <td class="up" data-val="4.8527">+4.85%</td>
+            <td data-val="90.6004">90.60%</td>
+            <td class="up" data-val="0.2902">+0.29%</td>
+            <td data-val="2074793">+2,074,793</td>
+            <td data-val="1094950">+1,094,950</td>
+            <td class="down" data-val="-584696">-584,696</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="0" data-search="09988 阿里巴巴 科技">
+            <td class="text-left">
+                <strong>09988.HK</strong> 阿里巴巴
+                <span class="sector-tag">科技</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="86.2000">86.20</td>
+            <td class="up" data-val="4.4848">+4.48%</td>
+            <td class="up" data-val="3.7690">+3.77%</td>
+            <td data-val="90.5335">90.53%</td>
+            <td class="down" data-val="-0.0324">-0.03%</td>
+            <td data-val="-511679">-511,679</td>
+            <td data-val="17193813">+17,193,813</td>
+            <td class="up" data-val="2459628">+2,459,628</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="03692 翰森製藥 生物醫藥">
+            <td class="text-left">
+                <strong>03692.HK</strong> 翰森製藥
+                <span class="sector-tag">生物醫藥</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="35.0200">35.02</td>
+            <td class="up" data-val="10.6827">+10.68%</td>
+            <td class="up" data-val="1.1475">+1.15%</td>
+            <td data-val="96.9650">96.97%</td>
+            <td class="up" data-val="0.0016">+0.00%</td>
+            <td data-val="1425805">+1,425,805</td>
+            <td data-val="-784000">-784,000</td>
+            <td class="up" data-val="20000">+20,000</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="0" data-search="02276 康耐特光學 AI眼鏡">
+            <td class="text-left">
+                <strong>02276.HK</strong> 康耐特光學
+                <span class="sector-tag">AI眼鏡</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="35.7600">35.76</td>
+            <td class="up" data-val="10.5068">+10.51%</td>
+            <td class="up" data-val="1.0128">+1.01%</td>
+            <td data-val="94.3377">94.34%</td>
+            <td class="down" data-val="-0.0319">-0.03%</td>
+            <td data-val="-846689">-846,689</td>
+            <td data-val="930800">+930,800</td>
+            <td class="up" data-val="41700">+41,700</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="00020 商湯 AI">
+            <td class="text-left">
+                <strong>00020.HK</strong> 商湯
+                <span class="sector-tag">AI</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="1.0300">1.03</td>
+            <td class="up" data-val="3.5176">+3.52%</td>
+            <td class="up" data-val="0.3728">+0.37%</td>
+            <td data-val="79.8971">79.90%</td>
+            <td class="up" data-val="0.0720">+0.07%</td>
+            <td data-val="99136309">+99,136,309</td>
+            <td data-val="-87859000">-87,859,000</td>
+            <td class="up" data-val="79646">+79,646</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="02899 紫金礦業 黃金資源">
+            <td class="text-left">
+                <strong>02899.HK</strong> 紫金礦業
+                <span class="sector-tag">黃金資源</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="25.3200">25.32</td>
+            <td class="up" data-val="9.0439">+9.04%</td>
+            <td class="down" data-val="-0.0583">-0.06%</td>
+            <td data-val="90.7197">90.72%</td>
+            <td class="up" data-val="0.0698">+0.07%</td>
+            <td data-val="1366782">+1,366,782</td>
+            <td data-val="-1535300">-1,535,300</td>
+            <td class="up" data-val="2383316">+2,383,316</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="00981 中芯國際 半導體">
+            <td class="text-left">
+                <strong>00981.HK</strong> 中芯國際
+                <span class="sector-tag">半導體</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="53.2500">53.25</td>
+            <td class="up" data-val="16.0636">+16.06%</td>
+            <td class="down" data-val="-0.6186">-0.62%</td>
+            <td data-val="81.1255">81.13%</td>
+            <td class="up" data-val="0.1812">+0.18%</td>
+            <td data-val="-25169828">-25,169,828</td>
+            <td data-val="20806204">+20,806,204</td>
+            <td class="down" data-val="-1614923">-1,614,923</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="01787 山東黃金 黃金">
+            <td class="text-left">
+                <strong>01787.HK</strong> 山東黃金
+                <span class="sector-tag">黃金</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="16.3600">16.36</td>
+            <td class="up" data-val="5.2767">+5.28%</td>
+            <td class="down" data-val="-0.7741">-0.77%</td>
+            <td data-val="90.9769">90.98%</td>
+            <td class="up" data-val="0.6659">+0.67%</td>
+            <td data-val="2476139">+2,476,139</td>
+            <td data-val="-3128250">-3,128,250</td>
+            <td class="up" data-val="506600">+506,600</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="0" data-search="01347 華虹半導體 半導體">
+            <td class="text-left">
+                <strong>01347.HK</strong> 華虹半導體
+                <span class="sector-tag">半導體</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="78.1500">78.15</td>
+            <td class="up" data-val="20.6950">+20.69%</td>
+            <td class="down" data-val="-1.0280">-1.03%</td>
+            <td data-val="88.8760">88.88%</td>
+            <td class="down" data-val="-0.4496">-0.45%</td>
+            <td data-val="-12160862">-12,160,862</td>
+            <td data-val="8378650">+8,378,650</td>
+            <td class="up" data-val="1056017">+1,056,017</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="0" data-search="00700 騰訊控股 科技">
+            <td class="text-left">
+                <strong>00700.HK</strong> 騰訊控股
+                <span class="sector-tag">科技</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="341.8000">341.80</td>
+            <td class="up" data-val="0.2346">+0.23%</td>
+            <td class="down" data-val="-1.7988">-1.80%</td>
+            <td data-val="89.5802">89.58%</td>
+            <td class="down" data-val="-0.0426">-0.04%</td>
+            <td data-val="-768164">-768,164</td>
+            <td data-val="-1586617">-1,586,617</td>
+            <td class="up" data-val="270587">+270,587</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="0" data-search="01810 小米集團 科技">
+            <td class="text-left">
+                <strong>01810.HK</strong> 小米集團
+                <span class="sector-tag">科技</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="24.4400">24.44</td>
+            <td class="down" data-val="-8.1203">-8.12%</td>
+            <td class="down" data-val="-2.1103">-2.11%</td>
+            <td data-val="88.1252">88.13%</td>
+            <td class="down" data-val="-0.1005">-0.10%</td>
+            <td data-val="-88117262">-88,117,262</td>
+            <td data-val="67084781">+67,084,781</td>
+            <td class="up" data-val="8495895">+8,495,895</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="0" data-search="01818 招金礦業 黃金">
+            <td class="text-left">
+                <strong>01818.HK</strong> 招金礦業
+                <span class="sector-tag">黃金</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="16.0800">16.08</td>
+            <td class="up" data-val="8.3558">+8.36%</td>
+            <td class="down" data-val="-5.5937">-5.59%</td>
+            <td data-val="94.5081">94.51%</td>
+            <td class="down" data-val="-0.1719">-0.17%</td>
+            <td data-val="-7724358">-7,724,358</td>
+            <td data-val="3248544">+3,248,544</td>
+            <td class="down" data-val="-61145">-61,145</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="0" data-search="01686 新意網集團 算力基建">
+            <td class="text-left">
+                <strong>01686.HK</strong> 新意網集團
+                <span class="sector-tag">算力基建</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="4.1600">4.16</td>
+            <td class="up" data-val="3.0979">+3.10%</td>
+            <td class="down" data-val="-9.9007">-9.90%</td>
+            <td data-val="76.8358">76.84%</td>
+            <td class="down" data-val="-0.1953">-0.20%</td>
+            <td data-val="-1124208">-1,124,208</td>
+            <td data-val="-355000">-355,000</td>
+            <td class="up" data-val="1228187">+1,228,187</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="06693 赤峰黃金 黃金">
+            <td class="text-left">
+                <strong>06693.HK</strong> 赤峰黃金
+                <span class="sector-tag">黃金</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="31.5600">31.56</td>
+            <td class="up" data-val="11.4407">+11.44%</td>
+            <td class="down" data-val="-11.0790">-11.08%</td>
+            <td data-val="94.7531">94.75%</td>
+            <td class="up" data-val="0.2174">+0.22%</td>
+            <td data-val="-6194134">-6,194,134</td>
+            <td data-val="3296400">+3,296,400</td>
+            <td class="down" data-val="-207800">-207,800</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="1" data-search="00697 首程控股 機械人">
+            <td class="text-left">
+                <strong>00697.HK</strong> 首程控股
+                <span class="sector-tag">機械人</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="1.2600">1.26</td>
+            <td class="up" data-val="10.5263">+10.53%</td>
+            <td class="down" data-val="-18.9060">-18.91%</td>
+            <td data-val="77.6559">77.66%</td>
+            <td class="up" data-val="0.3991">+0.40%</td>
+            <td data-val="-10211592">-10,211,592</td>
+            <td data-val="-8274000">-8,274,000</td>
+            <td class="down" data-val="-145013">-145,013</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        <tr data-signal="0" data-cr10="0" data-search="09981 九方智投控股 金融科技">
+            <td class="text-left">
+                <strong>09981.HK</strong> 九方智投控股
+                <span class="sector-tag">金融科技</span>
+            </td>
+            <td class="text-left">2026-12-03</td>
+            <td data-val="7.8950">7.89</td>
+            <td class="up" data-val="11.7481">+11.75%</td>
+            <td class="down" data-val="-22.6099">-22.61%</td>
+            <td data-val="91.1099">91.11%</td>
+            <td class="down" data-val="-0.1406">-0.14%</td>
+            <td data-val="743948">+743,948</td>
+            <td data-val="-2824200">-2,824,200</td>
+            <td class="down" data-val="-215800">-215,800</td>
+            <td class="text-left"><span class="badge neutral">觀察中</span></td>
+        </tr>
+        
+        </tbody>
+      </table>
+    </div>
   </div>
+
+  <script>
+    let currentFilter = 'all';
+
+    function filterRows(mode, btn) {
+      currentFilter = mode;
+      document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applySearch();
+    }
+
+    function applySearch() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const rows = document.querySelectorAll('#ccassTable tbody tr');
+      rows.forEach(tr => {
+        if (!tr.dataset.search) return;
+        const matchMode =
+          currentFilter === 'all' ||
+          (currentFilter === 'signal' && tr.dataset.signal === '1') ||
+          (currentFilter === 'cr10' && tr.dataset.cr10 === '1');
+        const matchText = tr.dataset.search.toLowerCase().includes(q);
+        tr.style.display = (matchMode && matchText) ? '' : 'none';
+      });
+    }
+
+    let sortDir = {};
+    function sortTable(colIdx, isNumeric) {
+      const tbody = document.querySelector('#ccassTable tbody');
+      const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.dataset.search);
+      const asc = !sortDir[colIdx];
+      sortDir[colIdx] = asc;
+
+      rows.sort((a, b) => {
+        const cellA = a.children[colIdx];
+        const cellB = b.children[colIdx];
+        if (isNumeric) {
+          const vA = parseFloat(cellA.dataset.val || '0');
+          const vB = parseFloat(cellB.dataset.val || '0');
+          return asc ? vA - vB : vB - vA;
+        }
+        return asc
+          ? cellA.innerText.localeCompare(cellB.innerText)
+          : cellB.innerText.localeCompare(cellA.innerText);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+  </script>
 </body>
 </html>
