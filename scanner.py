@@ -1,11 +1,9 @@
-import os
 import re
 import time
 import random
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import requests
 import yfinance as yf
@@ -14,7 +12,6 @@ from bs4 import BeautifulSoup
 # ==========================================
 # CONFIGURATION
 # ==========================================
-# Add or modify your Hong Kong watchlist here (5-digit HKEX format)
 WATCHLIST = [
     "00700",  # Tencent
     "09988",  # Alibaba
@@ -27,7 +24,7 @@ WATCHLIST = [
 ]
 
 LOOKBACK_WINDOW = 5          # Rolling trading days for accumulation check
-BOOTSTRAP_DAYS = 10          # Trading days to fetch on first run
+BOOTSTRAP_DAYS = 6           # Trading days to fetch on first run
 DATA_DIR = Path("data")
 HISTORY_FILE = DATA_DIR / "ccass_history.csv"
 DOCS_DIR = Path("docs")
@@ -43,7 +40,6 @@ HEADERS = {
     "Referer": HKEX_URL,
 }
 
-# Broker classification dictionary
 BROKER_MAP = {
     # Institutional / Foreign Custodians
     "C00019": "INSTITUTION",  # HSBC
@@ -68,14 +64,13 @@ BROKER_MAP = {
 # ==========================================
 # 1. HKEX CCASS SCRAPER
 # ==========================================
-def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -> pd.DataFrame:
+def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -> tuple[pd.DataFrame, bool]:
     """
-    Scrape HKEXnews CCASS shareholding table for a single stock and date (YYYY/MM/DD).
-    Returns DataFrame: ['stock_code', 'ccass_date', 'broker_id', 'shares']
+    Scrape HKEXnews CCASS table for a single stock and date (YYYY/MM/DD).
+    Returns (DataFrame, success_flag).
     """
     try:
-        # Step 1: GET page to obtain ASP.NET ViewState tokens
-        res_get = session.get(HKEX_URL, headers=HEADERS, timeout=15)
+        res_get = session.get(HKEX_URL, headers=HEADERS, timeout=(5, 8))
         res_get.raise_for_status()
         soup = BeautifulSoup(res_get.text, "html.parser")
 
@@ -96,15 +91,14 @@ def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -
             "txtStockCode": stock_code.zfill(5),
         }
 
-        # Step 2: POST search request
-        res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=20)
+        res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=(5, 10))
         res_post.raise_for_status()
         post_soup = BeautifulSoup(res_post.text, "html.parser")
 
         rows = []
         table = post_soup.find("table", class_="table-scroll")
         if not table or not table.find("tbody"):
-            return pd.DataFrame()
+            return pd.DataFrame(), True
 
         for tr in table.find("tbody").find_all("tr"):
             pid_td = tr.find("td", class_="col-participant-id")
@@ -126,26 +120,22 @@ def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -
                     "shares": int(shares_clean),
                 })
 
-        return pd.DataFrame(rows)
+        return pd.DataFrame(rows), True
 
     except Exception as exc:
-        print(f"[WARN] Failed CCASS fetch for {stock_code} on {date_str}: {exc}")
-        return pd.DataFrame()
+        print(f"[WARN] Failed CCASS fetch for {stock_code} on {date_str}: {exc}", flush=True)
+        return pd.DataFrame(), False
 
 
 # ==========================================
 # 2. PRICE & VOLUME FETCHER (YFINANCE)
 # ==========================================
 def fetch_price_history(stock_code: str, days: int = 45) -> pd.DataFrame:
-    """
-    Fetch daily close and volume from Yahoo Finance (e.g., 00700 -> 0700.HK).
-    """
     ticker = f"{int(stock_code):04d}.HK"
     df = yf.download(ticker, period=f"{days}d", interval="1d", progress=False, auto_adjust=True)
     if df.empty:
         return pd.DataFrame()
 
-    # Handle yfinance MultiIndex columns if present
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
 
@@ -163,7 +153,6 @@ def analyze_stock(price_df: pd.DataFrame, ccass_df: pd.DataFrame, window: int = 
     if price_df.empty or ccass_df.empty or len(price_df) < window + 3:
         return None
 
-    # Map T+2 CCASS date -> T trade date using actual trading calendar
     trading_dates = price_df["trade_date"].sort_values().unique()
     date_map = {trading_dates[i]: trading_dates[i - 2] for i in range(2, len(trading_dates))}
 
@@ -178,8 +167,6 @@ def analyze_stock(price_df: pd.DataFrame, ccass_df: pd.DataFrame, window: int = 
         return None
 
     merged["group"] = merged["broker_id"].map(BROKER_MAP).fillna("OTHER")
-
-    # --- Warehouse Transfer / Noise Filter ---
     merged["is_noise"] = merged["net_change"].abs() > (merged["volume"] * 0.85)
 
     for t_date, grp in merged[~merged["is_noise"]].groupby("trade_date"):
@@ -201,7 +188,6 @@ def analyze_stock(price_df: pd.DataFrame, ccass_df: pd.DataFrame, window: int = 
     if clean.empty:
         return None
 
-    # --- Aggregate by Group ---
     daily = clean.pivot_table(
         index=["trade_date", "close", "volume"],
         columns="group",
@@ -318,7 +304,7 @@ def generate_html(results: list[dict], updated_at: str) -> None:
         </tr>
       </thead>
       <tbody>
-        {''.join(rows_html) if rows_html else '<tr><td colspan="9" style="text-align:center;">No data available yet.</td></tr>'}
+        {''.join(rows_html) if rows_html else '<tr><td colspan="9" style="text-align:center;">No data available yet (HKEX may have rate-limited this run).</td></tr>'}
       </tbody>
     </table>
   </div>
@@ -326,7 +312,7 @@ def generate_html(results: list[dict], updated_at: str) -> None:
 </html>
 """
     OUTPUT_HTML.write_text(html, encoding="utf-8")
-    print(f"[INFO] Report written to {OUTPUT_HTML}")
+    print(f"[INFO] Report written to {OUTPUT_HTML}", flush=True)
 
 
 # ==========================================
@@ -343,28 +329,38 @@ def main() -> None:
     session = requests.Session()
     results = []
     new_frames = []
+    consecutive_failures = 0
+    blocked = False
 
     for code in WATCHLIST:
-        print(f"[INFO] Processing {code}.HK ...")
+        print(f"[INFO] Processing {code}.HK ...", flush=True)
         price_df = fetch_price_history(code, days=45)
         if price_df.empty:
-            print(f"[WARN] No price data for {code}.HK, skipping.")
+            print(f"[WARN] No price data for {code}.HK, skipping.", flush=True)
             continue
 
-        # Determine which CCASS dates we need to scrape
         recent_dates = price_df["trade_date"].tail(BOOTSTRAP_DAYS).tolist()
         existing_dates = set(
             history_df.loc[history_df["stock_code"] == code, "ccass_date"].unique()
         )
         missing_dates = [d for d in recent_dates if d not in existing_dates]
 
-        for d in missing_dates:
-            ccass_day = fetch_ccass_day(session, code, d.replace("-", "/"))
-            if not ccass_day.empty:
-                new_frames.append(ccass_day)
-            time.sleep(random.uniform(1.5, 2.8))  # Polite rate limiting
+        if not blocked:
+            for d in missing_dates:
+                print(f"  -> Fetching CCASS {code}.HK ({d})...", flush=True)
+                ccass_day, ok = fetch_ccass_day(session, code, d.replace("-", "/"))
+                if ok:
+                    consecutive_failures = 0
+                    if not ccass_day.empty:
+                        new_frames.append(ccass_day)
+                else:
+                    consecutive_failures += 1
+                    if consecutive_failures >= 4:
+                        print("[ERROR] HKEXnews timed out 4 times in a row (likely rate-limiting cloud IP). Stopping further scraping.", flush=True)
+                        blocked = True
+                        break
+                time.sleep(random.uniform(1.0, 2.0))
 
-        # Combine history + newly fetched data for this stock
         stock_ccass = history_df[history_df["stock_code"] == code]
         if new_frames:
             combined_new = pd.concat(new_frames, ignore_index=True)
@@ -377,7 +373,6 @@ def main() -> None:
         if res:
             results.append(res)
 
-    # Persist updated CCASS history (keep last 30 days to keep repo lightweight)
     if new_frames:
         history_df = pd.concat([history_df] + new_frames, ignore_index=True).drop_duplicates(
             subset=["stock_code", "ccass_date", "broker_id"]
@@ -385,11 +380,11 @@ def main() -> None:
         cutoff = (datetime.now() - timedelta(days=45)).strftime("%Y-%m-%d")
         history_df = history_df[history_df["ccass_date"] >= cutoff]
         history_df.to_csv(HISTORY_FILE, index=False)
-        print(f"[INFO] Saved updated CCASS cache to {HISTORY_FILE}")
+        print(f"[INFO] Saved updated CCASS cache to {HISTORY_FILE}", flush=True)
 
     updated_at = (datetime.utcnow() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")
     generate_html(results, updated_at)
 
 
 if __name__ == "__main__":
-   main()
+    main()
