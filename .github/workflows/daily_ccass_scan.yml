@@ -4,14 +4,23 @@ on:
   schedule:
     # 逢週一至週五 12:00 UTC (即香港時間 20:00) 自動運行
     - cron: '0 12 * * 1-5'
-  workflow_dispatch: # 允許在 GitHub 網頁手動點擊按鈕觸發測試
+  workflow_dispatch:
 
 permissions:
-  contents: write    # 必須開啟，否則無法將生成的報告 commit 回倉庫
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   run-scanner:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -29,17 +38,24 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run CCASS Accumulation Scanner
-        env:
-          # 若需要推送通知 (如 Telegram)，可在此讀取 Secrets
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: python -u scanner.py
 
-      - name: Commit and Push Report
+      - name: Commit and Push Cache & Report
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add docs/
-          # 僅在報告內容有變動時才 commit，避免公眾假期報錯
+          git add docs/ data/
           git diff --staged --quiet || git commit -m "chore: update CCASS report $(date +'%Y-%m-%d')"
           git push
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'docs'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
