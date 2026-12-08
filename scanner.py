@@ -42,7 +42,7 @@ WATCHLIST = {
 }
 
 LOOKBACK_WINDOW = 5          # 滾動計算天數（5 個交易日）
-BOOTSTRAP_DAYS = 8           # 首次抓取交易日數（確保扣除 T+2 與差分後仍有完整 5 日）
+BOOTSTRAP_DAYS = 10          # 首次抓取交易日數（確保扣除 T+2 與差分後仍有完整 5 日）
 DATA_DIR = Path("data")
 HISTORY_FILE = DATA_DIR / "ccass_history.csv"
 DOCS_DIR = Path("docs")
