@@ -33,7 +33,7 @@ jobs:
           # 若需要推送通知 (如 Telegram)，可在此讀取 Secrets
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-        run: python scanner.py
+        run: python -u scanner.py
 
       - name: Commit and Push Report
         run: |
