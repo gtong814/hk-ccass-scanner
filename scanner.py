@@ -89,7 +89,7 @@ BROKER_MAP = {
 # ==========================================
 def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -> tuple[pd.DataFrame, bool]:
     try:
-        res_get = session.get(HKEX_URL, headers=HEADERS, timeout=(6, 10))
+        res_get = session.get(HKEX_URL, headers=HEADERS, timeout=(10, 30))
         res_get.raise_for_status()
         soup = BeautifulSoup(res_get.text, "html.parser")
 
@@ -115,7 +115,7 @@ def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -
             "btnSearch": "Search",
         }
 
-        res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=(6, 12))
+        res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=(10, 30))
         res_post.raise_for_status()
         post_soup = BeautifulSoup(res_post.text, "html.parser")
 
