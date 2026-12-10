@@ -297,15 +297,21 @@ def main():
         return
 
     history_df = pd.read_csv(HISTORY_FILE, dtype={"stock_code": str, "broker_id": str})
+    all_codes = sorted(history_df["stock_code"].unique())
     all_trades = []
 
-    for code, meta in WATCHLIST.items():
+    for code in all_codes:
+        meta = WATCHLIST.get(code, {"name": f"{code}.HK", "sector": "港股通"})
         price_df = fetch_price_history(code, days=180)
         stock_ccass = history_df[history_df["stock_code"] == code]
         trades = run_stock_backtest(code, meta, price_df, stock_ccass)
         all_trades.extend(trades)
 
     generate_backtest_html(all_trades, updated_at)
+
+if __name__ == "__main__":
+    main()
+
 
 
 if __name__ == "__main__":
