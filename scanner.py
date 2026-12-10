@@ -603,7 +603,11 @@ def generate_html(results: list[dict], updated_at: str) -> None:
 </head>
 <body>
   <div class="container">
-    <h1>港股通 CCASS 籌碼集中與動量突破評分儀表板</h1>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
+      <h1 style="margin:0;">港股通 CCASS 籌碼集中與動量突破評分儀表板</h1>
+      <a href="./backtest.html" style="background:#161b22; color:#3fb950; border:1px solid #3fb950; padding:7px 14px; border-radius:6px; text-decoration:none; font-size:0.86rem; font-weight:600;">📊 查看歷史回測勝率</a>
+    </div>
+
     <div class="meta">最後更新：__UPDATED_AT__ HKT ｜ 滾動窗口：__WINDOW__ 個交易日（CCASS 已對齊 T+2 交收並過濾射倉雜訊，技術面同步最新收市）</div>
 
     <div class="kpi-grid">
