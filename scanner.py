@@ -1,17 +1,17 @@
+import io
 import re
 import time
 import random
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import akshare as ak
 import pandas as pd
 import requests
 import yfinance as yf
 from bs4 import BeautifulSoup
 
 # ==========================================
-# 1. 核心自選監控名單（必掃標的，24 隻）
+# 1. 核心自選監控名單（必掃標的，25 隻）
 # ==========================================
 WATCHLIST = {
     # 科技與互聯網
@@ -43,23 +43,27 @@ WATCHLIST = {
     # 保險與金融
     "01299": {"name": "友邦保險", "sector": "保險"},
     "02318": {"name": "中國平安", "sector": "保險"},
-    # 港口與基建裝備
+    # 港口、基建與新能源車
     "00144": {"name": "招商局港口", "sector": "港口物流"},
     "01766": {"name": "中國中車", "sector": "軌交裝備"},
-    # 新能源汽車
     "01211": {"name": "比亞迪股份", "sector": "新能源車"},
-
 }
 
 LOOKBACK_WINDOW = 5          # 滾動計算天數（5 個交易日）
-BOOTSTRAP_DAYS = 7           # 新入榜股票首次抓取交易日數（確保扣除 T+2 後具完整 5 日並加快掃描）
-MAX_EXTRA_GGT_STOCKS = 45    # 每日額外從全市場港股通中篩選的活躍標的上限（建議 30~60 之間）
+BOOTSTRAP_DAYS = 7           # 新入榜股票首次抓取交易日數（確保扣除 T+2 後具完整 5 日）
+MAX_EXTRA_GGT_STOCKS = 45    # 每日額外從港交所官方南向名單中篩選的活躍股上限
 DATA_DIR = Path("data")
 HISTORY_FILE = DATA_DIR / "ccass_history.csv"
 DOCS_DIR = Path("docs")
 OUTPUT_HTML = DOCS_DIR / "index.html"
 
 HKEX_URL = "https://www3.hkexnews.hk/sdw/search/searchsdw.aspx"
+HKEX_GGT_SSE_CSV = "https://www.hkex.com.hk/eng/csm/DailyStat/data_tab_daily_2025.csv"
+HKEX_SOUTHBOUND_URLS = [
+    "https://www.hkex.com.hk/eng/market/sec_tradinfo/stockconnect/Eligible/Documents/SSE_Southbound_Eligible_Stocks.csv",
+    "https://www.hkex.com.hk/eng/market/sec_tradinfo/stockconnect/Eligible/Documents/SZSE_Southbound_Eligible_Stocks.csv",
+]
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -97,41 +101,91 @@ BROKER_MAP = {
 
 
 # ==========================================
-# 1B. 動態獲取全市場港股通成分股並初篩活躍股
+# 1B. 從港交所官方抓取港股通名單並按成交額初篩
 # ==========================================
-def get_dynamic_ggt_watchlist(core_watchlist: dict, max_extra_stocks: int = 45) -> dict:
+def get_hkex_ggt_watchlist(core_watchlist: dict, max_extra_stocks: int = 45) -> dict:
     """
-    保留核心自選名單，並自動從全市場港股通成分股中篩選成交最活躍/動量較強的標的
+    直接從港交所官網讀取滬港通及深港通南向合資格證券名單，
+    並透過 yfinance 批量篩選出近 5 日平均成交額最高的活躍標的。
     """
     combined = dict(core_watchlist)
-    try:
-        ggt_df = ak.stock_hk_ggt_components_em()
-        if ggt_df is not None and not ggt_df.empty and "代码" in ggt_df.columns and "名称" in ggt_df.columns:
-            # 優先按當日成交額由高至低排序，過濾掉流動性不足的冷門股
-            if "成交额" in ggt_df.columns:
-                ggt_df["成交额"] = pd.to_numeric(ggt_df["成交额"], errors="coerce").fillna(0)
-                ggt_df = ggt_df.sort_values("成交额", ascending=False)
+    ggt_candidates = {}
 
-            added = 0
-            for _, row in ggt_df.iterrows():
-                code = str(row["代码"]).strip().zfill(5)
-                if not code.isdigit() or code in combined:
-                    continue
-                combined[code] = {
-                    "name": str(row["名称"]).strip(),
-                    "sector": "港股通活躍",
-                }
-                added += 1
-                if added >= max_extra_stocks:
+    for url in HKEX_SOUTHBOUND_URLS:
+        try:
+            resp = requests.get(url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=20)
+            resp.raise_for_status()
+            text = resp.content.decode("utf-8-sig", errors="ignore")
+            # 尋找包含 Stock Code 的標題行
+            lines = text.splitlines()
+            header_idx = 0
+            for idx, line in enumerate(lines[:15]):
+                if "Stock Code" in line:
+                    header_idx = idx
                     break
+            df = pd.read_csv(io.StringIO("\n".join(lines[header_idx:])))
+            code_col = next((c for c in df.columns if "Stock Code" in str(c)), None)
+            name_col = next((c for c in df.columns if "Short Name" in str(c) or "Name" in str(c)), None)
+            if not code_col:
+                continue
 
-        print(
-            f"[INFO] 港股通動態名單載入完成：核心 {len(core_watchlist)} 隻 + 全市場港股通活躍股 {len(combined) - len(core_watchlist)} 隻（共 {len(combined)} 隻）",
-            flush=True,
-        )
+            for _, row in df.iterrows():
+                raw_code = re.sub(r"[^\d]", "", str(row[code_col]))
+                if not raw_code:
+                    continue
+                code = raw_code.zfill(5)
+                if code in combined or code in ggt_candidates:
+                    continue
+                stock_name = str(row[name_col]).strip() if name_col and pd.notna(row[name_col]) else f"{code}.HK"
+                ggt_candidates[code] = stock_name
+        except Exception as exc:
+            print(f"[WARN] 讀取港交所官方港股通名單檔案失敗 ({url}): {exc}", flush=True)
+
+    if not ggt_candidates:
+        print("[WARN] 未能從港交所取得額外港股通名單，將僅掃描核心自選股。", flush=True)
+        return combined
+
+    print(f"[INFO] 成功從港交所官方取得 {len(ggt_candidates)} 隻額外港股通標的，正在進行成交活躍度初篩...", flush=True)
+
+    # 批量抓取近 5 日行情計算平均成交額，挑出最活躍的前 max_extra_stocks 隻
+    tickers = [f"{int(c):04d}.HK" for c in ggt_candidates.keys()]
+    ticker_to_code = {f"{int(c):04d}.HK": c for c in ggt_candidates.keys()}
+    turnover_list = []
+
+    try:
+        # 分批下載避免單次 URL 過長
+        batch_size = 150
+        for i in range(0, len(tickers), batch_size):
+            batch = tickers[i : i + batch_size]
+            hist = yf.download(batch, period="7d", interval="1d", progress=False, group_by="ticker", threads=True)
+            if hist.empty:
+                continue
+            for t in batch:
+                try:
+                    sub = hist[t] if len(batch) > 1 else hist
+                    sub = sub.dropna(subset=["Close", "Volume"])
+                    if sub.empty:
+                        continue
+                    avg_turnover = float((sub["Close"] * sub["Volume"]).tail(5).mean())
+                    if avg_turnover > 0:
+                        turnover_list.append((ticker_to_code[t], avg_turnover))
+                except Exception:
+                    continue
     except Exception as exc:
-        print(f"[WARN] 獲取全市場港股通成分股失敗，將退回使用核心名單: {exc}", flush=True)
+        print(f"[WARN] 批量計算港股通成交額時發生異常: {exc}", flush=True)
 
+    # 按平均成交額由高至低排序，取前 max_extra_stocks 隻
+    turnover_list.sort(key=lambda x: x[1], reverse=True)
+    for code, _ in turnover_list[:max_extra_stocks]:
+        combined[code] = {
+            "name": ggt_candidates[code],
+            "sector": "港股通活躍",
+        }
+
+    print(
+        f"[INFO] 名單篩選完成：核心 {len(core_watchlist)} 隻 + 港交所港股通活躍股 {len(combined) - len(core_watchlist)} 隻（共 {len(combined)} 隻）",
+        flush=True,
+    )
     return combined
 
 
@@ -649,7 +703,7 @@ def generate_html(results: list[dict], updated_at: str) -> None:
       <h1 style="margin:0;">港股通 CCASS 籌碼集中與動量突破評分儀表板</h1>
       <a href="./backtest.html" style="background:#161b22; color:#3fb950; border:1px solid #3fb950; padding:7px 14px; border-radius:6px; text-decoration:none; font-size:0.86rem; font-weight:600;">📊 查看歷史回測勝率</a>
     </div>
-    <div class="meta">最後更新：__UPDATED_AT__ HKT ｜ 滾動窗口：__WINDOW__ 個交易日（涵蓋自選核心股 + 全市場港股通活躍標的，已對齊 T+2 交收）</div>
+    <div class="meta">最後更新：__UPDATED_AT__ HKT ｜ 滾動窗口：__WINDOW__ 個交易日（港交所官方港股通名單 + 核心自選股，已對齊 T+2 交收）</div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -780,7 +834,7 @@ def main() -> None:
     else:
         history_df = pd.DataFrame(columns=["stock_code", "ccass_date", "broker_id", "shares"])
 
-    active_watchlist = get_dynamic_ggt_watchlist(WATCHLIST, max_extra_stocks=MAX_EXTRA_GGT_STOCKS)
+    active_watchlist = get_hkex_ggt_watchlist(WATCHLIST, max_extra_stocks=MAX_EXTRA_GGT_STOCKS)
 
     session = requests.Session()
     results = []
