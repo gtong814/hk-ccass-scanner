@@ -207,13 +207,78 @@ def calculate_breakout_score(
     close_pos: float,
 ) -> dict:
     """
-    評分權重：籌碼集中度 (40分) + 主力與北水資金 (30分) + VCP與突破動量 (30分)
-    注：門檻為經驗參考值，可按港股整體成交活躍度微調
+    優化版平滑評分演算法 (滿分 100 分)：
+    採用線性插值避免邊界跳躍，並針對港股通標的調整籌碼集中度靈敏度
     """
-    score_ccass = 0
-    score_smart = 0
-    score_tech = 0
     tags = []
+
+    # 1. 籌碼集中度變化 (滿分 40 分)
+    # CR10 5日上升 +1.5% 即拿滿 25 分，按比例平滑給分
+    score_cr10 = min(25, max(0, round((cr10_chg / 1.5) * 25)))
+    if cr10_chg >= 1.2:
+        tags.append(f"CR10急升+{cr10_chg:.1f}%")
+    elif cr10_chg >= 0.4:
+        tags.append(f"CR10增+{cr10_chg:.1f}%")
+
+    # 持倉券商參與者減少 2.5% 即拿滿 15 分
+    score_part = min(15, max(0, round((-part_chg_pct / 2.5) * 15)))
+    if part_chg_pct <= -2.0:
+        tags.append("貨源明顯歸邊")
+
+    score_ccass = score_cr10 + score_part
+
+    # 2. 主力、北水與散戶流向 (滿分 30 分)
+    # 主力(外資+北水)淨買入佔5日成交達 15% 即拿滿 20 分
+    score_smart_flow = min(20, max(0, round((smart_ratio / 0.15) * 20)))
+    if smart_ratio >= 0.15:
+        tags.append(f"主力吸籌{smart_ratio*100:.0f}%")
+    elif smart_ratio >= 0.08:
+        tags.append("主力淨買入")
+    elif north_net > 0 and score_smart_flow < 6:
+        score_smart_flow = 6
+
+    score_retail = 10 if retail_net < 0 else 0
+    if retail_net < 0:
+        tags.append("散戶減持")
+
+    score_smart = score_smart_flow + score_retail
+
+    # 3. 技術形態與突破動量 (滿分 30 分)
+    score_tech = 0
+    if atr_ratio <= 0.85:
+        score_tech += 10
+        tags.append("VCP波動收縮")
+    elif atr_ratio <= 0.95:
+        score_tech += 5
+
+    is_breakout = pd.notna(high20_prev) and (close_price > high20_prev)
+    if is_breakout and vol_ratio >= 1.5 and close_pos >= 0.6:
+        score_tech += 20
+        tags.append(f"放量{vol_ratio:.1f}倍突破")
+    elif is_breakout:
+        score_tech += 14
+        tags.append("突破20日高")
+    elif pd.notna(high20_prev) and (close_price >= high20_prev * 0.95) and close_pos >= 0.5:
+        # 距離20日新高 5% 以內且收市企穩上半部（蓄勢待發）
+        score_tech += 8
+        tags.append("逼近前高蓄勢")
+
+    total = score_ccass + score_smart + score_tech
+    grade = "S" if total >= 80 else ("A" if total >= 65 else ("B" if total >= 45 else "C"))
+
+    # 共振條件：籌碼集中得分 >= 22 且 技術突破得分 >= 18
+    is_resonance = (score_ccass >= 22) and (score_tech >= 18)
+
+    return {
+        "total": total,
+        "grade": grade,
+        "score_ccass": score_ccass,
+        "score_smart": score_smart,
+        "score_tech": score_tech,
+        "is_resonance": is_resonance,
+        "tags": tags,
+    }
+
 
     # 1. 籌碼集中度變化 (40 分)
     if cr10_chg >= 2.0:
