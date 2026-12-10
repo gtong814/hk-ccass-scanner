@@ -105,45 +105,76 @@ BROKER_MAP = {
 # ==========================================
 def get_hkex_ggt_watchlist(core_watchlist: dict, max_extra_stocks: int = 45) -> dict:
     """
-    直接從港交所官網讀取滬港通及深港通南向合資格證券名單，
-    並透過 yfinance 批量篩選出近 5 日平均成交額最高的活躍標的。
+    直接從港交所每日滬深港通統計接口（data_tab_daily_YYYYMMDDc.js）獲取全市場港股通活躍標的
     """
     combined = dict(core_watchlist)
-    ggt_candidates = {}
+    ggt_candidates = []
 
-    for url in HKEX_SOUTHBOUND_URLS:
+    # 往回檢查最近 7 個自然日，尋找港交所最新公佈的每日統計 JSON
+    for offset in range(0, 8):
+        dt_str = (datetime.now() - timedelta(days=offset)).strftime("%Y%m%d")
+        url = f"https://www.hkex.com.hk/eng/csm/DailyStat/data_tab_daily_{dt_str}c.js"
         try:
-            resp = requests.get(url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=20)
-            resp.raise_for_status()
-            text = resp.content.decode("utf-8-sig", errors="ignore")
-            # 尋找包含 Stock Code 的標題行
-            lines = text.splitlines()
-            header_idx = 0
-            for idx, line in enumerate(lines[:15]):
-                if "Stock Code" in line:
-                    header_idx = idx
-                    break
-            df = pd.read_csv(io.StringIO("\n".join(lines[header_idx:])))
-            code_col = next((c for c in df.columns if "Stock Code" in str(c)), None)
-            name_col = next((c for c in df.columns if "Short Name" in str(c) or "Name" in str(c)), None)
-            if not code_col:
+            resp = requests.get(url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=15)
+            if resp.status_code != 200 or "tabData" not in resp.text:
                 continue
 
-            for _, row in df.iterrows():
-                raw_code = re.sub(r"[^\d]", "", str(row[code_col]))
-                if not raw_code:
+            # 解析港交所 JS 檔案中的 JSON 陣列（索引 2 為港股通(滬)，索引 3 為港股通(深)）
+            json_str = resp.text.split("=", 1)[1].strip().rstrip(";")
+            data = pd.io.json.loads(json_str)
+
+            for market_idx in [2, 3]:
+                if market_idx >= len(data):
                     continue
-                code = raw_code.zfill(5)
-                if code in combined or code in ggt_candidates:
-                    continue
-                stock_name = str(row[name_col]).strip() if name_col and pd.notna(row[name_col]) else f"{code}.HK"
-                ggt_candidates[code] = stock_name
-        except Exception as exc:
-            print(f"[WARN] 讀取港交所官方港股通名單檔案失敗 ({url}): {exc}", flush=True)
+                content = data[market_idx].get("content", [])
+                for block in content:
+                    table = block.get("table", {})
+                    rows = table.get("tr", [])
+                    for r in rows:
+                        td = r.get("td", [[]])[0]
+                        if len(td) >= 4:
+                            raw_code = re.sub(r"[^\d]", "", str(td[1]))
+                            name = str(td[2]).strip()
+                            turnover_str = re.sub(r"[^\d.]", "", str(td[3]))
+                            if raw_code and turnover_str:
+                                ggt_candidates.append((raw_code.zfill(5), name, float(turnover_str)))
+
+            if ggt_candidates:
+                print(f"[INFO] 成功讀取港交所 {dt_str} 港股通統計數據，共解析 {len(ggt_candidates)} 筆紀錄", flush=True)
+                break
+        except Exception:
+            continue
 
     if not ggt_candidates:
-        print("[WARN] 未能從港交所取得額外港股通名單，將僅掃描核心自選股。", flush=True)
+        print("[WARN] 未能讀取港交所每日港股通統計接口，將使用核心自選股繼續掃描。", flush=True)
         return combined
+
+    # 合併滬/深重複標的（累加成交額）並按成交額由高至低排序
+    turnover_map = {}
+    name_map = {}
+    for code, name, tv in ggt_candidates:
+        turnover_map[code] = turnover_map.get(code, 0.0) + tv
+        if code not in name_map:
+            name_map[code] = name
+
+    sorted_codes = sorted(turnover_map.items(), key=lambda x: x[1], reverse=True)
+    added = 0
+    for code, _ in sorted_codes:
+        if code in combined:
+            continue
+        combined[code] = {
+            "name": name_map[code],
+            "sector": "港股通活躍",
+        }
+        added += 1
+        if added >= max_extra_stocks:
+            break
+
+    print(
+        f"[INFO] 名單篩選完成：核心 {len(core_watchlist)} 隻 + 港交所港股通活躍股 {added} 隻（共 {len(combined)} 隻）",
+        flush=True,
+    )
+    return combined
 
     print(f"[INFO] 成功從港交所官方取得 {len(ggt_candidates)} 隻額外港股通標的，正在進行成交活躍度初篩...", flush=True)
 
