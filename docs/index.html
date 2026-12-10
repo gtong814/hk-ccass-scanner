@@ -19,7 +19,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
       background: var(--bg); color: var(--text); margin: 0; padding: 20px;
     }
-    .container { max-width: 1400px; margin: 0 auto; }
+    .container { max-width: 1480px; margin: 0 auto; }
     h1 { margin: 0 0 6px 0; font-size: 1.55rem; }
     .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
     .kpi-grid {
@@ -96,7 +96,7 @@
 <body>
   <div class="container">
     <h1>港股通 CCASS 籌碼集中與動量突破評分儀表板</h1>
-    <div class="meta">最後更新：2026-12-10 13:05 HKT ｜ 滾動窗口：5 個交易日（CCASS 已對齊 T+2 交收並過濾射倉雜訊，技術面同步最新收市）</div>
+    <div class="meta">最後更新：2026-12-10 14:39 HKT ｜ 滾動窗口：5 個交易日（CCASS 已對齊 T+2 交收並過濾射倉雜訊，技術面同步最新收市）</div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -113,7 +113,7 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-label">隱蔽吸籌訊號</div>
-        <div class="kpi-val up">0 隻</div>
+        <div class="kpi-val up">1 隻</div>
       </div>
     </div>
 
@@ -138,53 +138,34 @@
             <th onclick="sortTable(5, true)">主力淨買/成交 ⇅</th>
             <th onclick="sortTable(6, true)">CR10 集中度 ⇅</th>
             <th onclick="sortTable(7, true)">CR10 5日變化 ⇅</th>
-            <th onclick="sortTable(8, true)">北水淨變動(股) ⇅</th>
-            <th onclick="sortTable(9, true)">散戶淨變動(股) ⇅</th>
+            <th onclick="sortTable(8, true)">外資淨變動(股) ⇅</th>
+            <th onclick="sortTable(9, true)">北水淨變動(股) ⇅</th>
+            <th onclick="sortTable(10, true)">散戶淨變動(股) ⇅</th>
             <th class="text-left">異動訊號標籤</th>
           </tr>
         </thead>
         <tbody>
           
-        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="01177 中國生物製藥 生物醫藥">
+        <tr class="" data-resonance="0" data-highscore="0" data-signal="1" data-cr10="1" data-search="01177 中國生物製藥 生物醫藥">
             <td class="text-left">
                 <strong>01177.HK</strong> 中國生物製藥
                 <span class="sector-tag">生物醫藥</span>
             </td>
-            <td data-val="55">
-                <span class="score-pill grade-B">55 分 (B)</span>
+            <td data-val="53">
+                <span class="score-pill grade-B">53 分 (B)</span>
             </td>
-            <td data-val="55">
-                <span class="sub-score" title="籌碼 / 主力 / 技術">13 / 24 / 18</span>
+            <td data-val="53">
+                <span class="sub-score" title="籌碼 / 主力 / 技術">13 / 30 / 10</span>
             </td>
-            <td data-val="6.0650">6.07</td>
+            <td data-val="6.0200">6.02</td>
             <td class="up" data-val="2.9787">+2.98%</td>
-            <td class="up" data-val="10.2818">+10.28%</td>
+            <td class="up" data-val="16.4708">+16.47%</td>
             <td data-val="91.1639">91.16%</td>
             <td class="up" data-val="0.5504">+0.55%</td>
-            <td data-val="-91431297">-91,431,297</td>
-            <td class="down" data-val="-4081693">-4,081,693</td>
-            <td class="text-left"><span class="tag-badge">CR10增+0.6%</span><span class="tag-badge">主力淨買入</span><span class="tag-badge">散戶減持</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">逼近前高蓄勢</span></td>
-        </tr>
-        
-        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="03692 翰森製藥 生物醫藥">
-            <td class="text-left">
-                <strong>03692.HK</strong> 翰森製藥
-                <span class="sector-tag">生物醫藥</span>
-            </td>
-            <td data-val="39">
-                <span class="score-pill grade-C">39 分 (C)</span>
-            </td>
-            <td data-val="39">
-                <span class="sub-score" title="籌碼 / 主力 / 技術">16 / 9 / 14</span>
-            </td>
-            <td data-val="36.9400">36.94</td>
-            <td class="up" data-val="3.1774">+3.18%</td>
-            <td class="up" data-val="6.6674">+6.67%</td>
-            <td data-val="96.8486">96.85%</td>
-            <td class="up" data-val="0.1418">+0.14%</td>
-            <td data-val="-404000">-404,000</td>
-            <td class="up" data-val="68800">+68,800</td>
-            <td class="text-left"><span class="tag-badge">貨源明顯歸邊</span><span class="tag-badge">突破20日高</span></td>
+            <td class="up" data-val="170399093">+170,399,093</td>
+            <td class="down" data-val="-91431297">-91,431,297</td>
+            <td class="down" data-val="-4540693">-4,540,693</td>
+            <td class="text-left"><span class="tag-badge">隱蔽吸籌</span><span class="tag-badge">CR10增+0.6%</span><span class="tag-badge">主力吸籌16%</span><span class="tag-badge">散戶減持</span><span class="tag-badge">VCP波動收縮</span></td>
         </tr>
         
         <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="06693 赤峰黃金 黃金">
@@ -198,35 +179,37 @@
             <td data-val="36">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">6 / 16 / 14</span>
             </td>
-            <td data-val="35.1800">35.18</td>
+            <td data-val="35.3000">35.30</td>
             <td class="up" data-val="2.0292">+2.03%</td>
-            <td class="down" data-val="-11.7955">-11.80%</td>
+            <td class="down" data-val="-0.5472">-0.55%</td>
             <td data-val="94.5968">94.60%</td>
             <td class="up" data-val="0.3719">+0.37%</td>
-            <td data-val="327200">+327,200</td>
-            <td class="down" data-val="-18300">-18,300</td>
+            <td class="down" data-val="-467266">-467,266</td>
+            <td class="up" data-val="327200">+327,200</td>
+            <td class="down" data-val="-20500">-20,500</td>
             <td class="text-left"><span class="tag-badge">散戶減持</span><span class="tag-badge">突破20日高</span></td>
         </tr>
         
-        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="00697 首程控股 機械人">
+        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="03692 翰森製藥 生物醫藥">
             <td class="text-left">
-                <strong>00697.HK</strong> 首程控股
-                <span class="sector-tag">機械人</span>
+                <strong>03692.HK</strong> 翰森製藥
+                <span class="sector-tag">生物醫藥</span>
             </td>
-            <td data-val="33">
-                <span class="score-pill grade-C">33 分 (C)</span>
+            <td data-val="34">
+                <span class="score-pill grade-C">34 分 (C)</span>
             </td>
-            <td data-val="33">
-                <span class="sub-score" title="籌碼 / 主力 / 技術">9 / 10 / 14</span>
+            <td data-val="34">
+                <span class="sub-score" title="籌碼 / 主力 / 技術">16 / 4 / 14</span>
             </td>
-            <td data-val="1.2800">1.28</td>
-            <td class="up" data-val="1.5625">+1.56%</td>
-            <td class="down" data-val="-11.5521">-11.55%</td>
-            <td data-val="77.6887">77.69%</td>
-            <td class="up" data-val="0.5615">+0.56%</td>
-            <td data-val="-7268000">-7,268,000</td>
-            <td class="down" data-val="-704013">-704,013</td>
-            <td class="text-left"><span class="tag-badge">CR10增+0.6%</span><span class="tag-badge">散戶減持</span><span class="tag-badge">突破20日高</span></td>
+            <td data-val="36.7800">36.78</td>
+            <td class="up" data-val="3.1774">+3.18%</td>
+            <td class="up" data-val="3.0490">+3.05%</td>
+            <td data-val="96.8486">96.85%</td>
+            <td class="up" data-val="0.1418">+0.14%</td>
+            <td class="up" data-val="1792342">+1,792,342</td>
+            <td class="down" data-val="-404000">-404,000</td>
+            <td class="up" data-val="64800">+64,800</td>
+            <td class="text-left"><span class="tag-badge">貨源明顯歸邊</span><span class="tag-badge">突破20日高</span></td>
         </tr>
         
         <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="01093 石藥集團 生物醫藥">
@@ -234,20 +217,21 @@
                 <strong>01093.HK</strong> 石藥集團
                 <span class="sector-tag">生物醫藥</span>
             </td>
-            <td data-val="31">
-                <span class="score-pill grade-C">31 分 (C)</span>
+            <td data-val="33">
+                <span class="score-pill grade-C">33 分 (C)</span>
             </td>
-            <td data-val="31">
-                <span class="sub-score" title="籌碼 / 主力 / 技術">8 / 10 / 13</span>
+            <td data-val="33">
+                <span class="sub-score" title="籌碼 / 主力 / 技術">8 / 20 / 5</span>
             </td>
-            <td data-val="8.7400">8.74</td>
+            <td data-val="8.6250">8.62</td>
             <td class="down" data-val="-1.1124">-1.11%</td>
-            <td class="up" data-val="7.7200">+7.72%</td>
+            <td class="up" data-val="27.2413">+27.24%</td>
             <td data-val="92.4695">92.47%</td>
             <td class="up" data-val="0.2001">+0.20%</td>
-            <td data-val="-53835498">-53,835,498</td>
-            <td class="up" data-val="449680">+449,680</td>
-            <td class="text-left"><span class="tag-badge">逼近前高蓄勢</span></td>
+            <td class="up" data-val="136326871">+136,326,871</td>
+            <td class="down" data-val="-53835498">-53,835,498</td>
+            <td class="up" data-val="410680">+410,680</td>
+            <td class="text-left"><span class="tag-badge">主力吸籌27%</span></td>
         </tr>
         
         <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="02276 康耐特光學 AI眼鏡">
@@ -261,35 +245,15 @@
             <td data-val="27">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">1 / 16 / 10</span>
             </td>
-            <td data-val="38.3600">38.36</td>
+            <td data-val="38.0600">38.06</td>
             <td class="up" data-val="3.5351">+3.54%</td>
-            <td class="up" data-val="1.4879">+1.49%</td>
+            <td class="up" data-val="1.2955">+1.30%</td>
             <td data-val="94.3349">94.33%</td>
             <td class="up" data-val="0.0409">+0.04%</td>
-            <td data-val="1087100">+1,087,100</td>
-            <td class="down" data-val="-67500">-67,500</td>
+            <td class="down" data-val="-1002600">-1,002,600</td>
+            <td class="up" data-val="1087100">+1,087,100</td>
+            <td class="down" data-val="-73200">-73,200</td>
             <td class="text-left"><span class="tag-badge">散戶減持</span><span class="tag-badge">VCP波動收縮</span></td>
-        </tr>
-        
-        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="0" data-search="02318 中國平安 保險">
-            <td class="text-left">
-                <strong>02318.HK</strong> 中國平安
-                <span class="sector-tag">保險</span>
-            </td>
-            <td data-val="26">
-                <span class="score-pill grade-C">26 分 (C)</span>
-            </td>
-            <td data-val="26">
-                <span class="sub-score" title="籌碼 / 主力 / 技術">2 / 16 / 8</span>
-            </td>
-            <td data-val="51.7500">51.75</td>
-            <td class="down" data-val="-4.4486">-4.45%</td>
-            <td class="up" data-val="4.5999">+4.60%</td>
-            <td data-val="85.2392">85.24%</td>
-            <td class="down" data-val="-0.0586">-0.06%</td>
-            <td data-val="-276352">-276,352</td>
-            <td class="down" data-val="-32721">-32,721</td>
-            <td class="text-left"><span class="tag-badge">散戶減持</span><span class="tag-badge">逼近前高蓄勢</span></td>
         </tr>
         
         <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="09880 優必選 機械人">
@@ -303,13 +267,36 @@
             <td data-val="24">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">8 / 16 / 0</span>
             </td>
-            <td data-val="63.6000">63.60</td>
+            <td data-val="62.8000">62.80</td>
             <td class="down" data-val="-10.9269">-10.93%</td>
-            <td class="up" data-val="2.0733">+2.07%</td>
+            <td class="up" data-val="2.3991">+2.40%</td>
             <td data-val="90.6558">90.66%</td>
             <td class="up" data-val="0.3868">+0.39%</td>
-            <td data-val="12462084">+12,462,084</td>
-            <td class="down" data-val="-425900">-425,900</td>
+            <td class="down" data-val="-11095368">-11,095,368</td>
+            <td class="up" data-val="12462084">+12,462,084</td>
+            <td class="down" data-val="-445050">-445,050</td>
+            <td class="text-left"><span class="tag-badge">散戶減持</span></td>
+        </tr>
+        
+        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="0" data-search="00700 騰訊控股 科技">
+            <td class="text-left">
+                <strong>00700.HK</strong> 騰訊控股
+                <span class="sector-tag">科技</span>
+            </td>
+            <td data-val="22">
+                <span class="score-pill grade-C">22 分 (C)</span>
+            </td>
+            <td data-val="22">
+                <span class="sub-score" title="籌碼 / 主力 / 技術">1 / 16 / 5</span>
+            </td>
+            <td data-val="350.6000">350.60</td>
+            <td class="down" data-val="-5.5679">-5.57%</td>
+            <td class="down" data-val="-2.7590">-2.76%</td>
+            <td data-val="89.5645">89.56%</td>
+            <td class="down" data-val="-0.0432">-0.04%</td>
+            <td class="down" data-val="-4787375">-4,787,375</td>
+            <td class="up" data-val="1898865">+1,898,865</td>
+            <td class="down" data-val="-177398">-177,398</td>
             <td class="text-left"><span class="tag-badge">散戶減持</span></td>
         </tr>
         
@@ -324,13 +311,14 @@
             <td data-val="21">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">5 / 16 / 0</span>
             </td>
-            <td data-val="7.1800">7.18</td>
+            <td data-val="7.1450">7.14</td>
             <td class="down" data-val="-6.8876">-6.89%</td>
-            <td class="down" data-val="-21.1043">-21.10%</td>
+            <td class="down" data-val="-22.9212">-22.92%</td>
             <td data-val="91.0871">91.09%</td>
             <td class="up" data-val="0.2881">+0.29%</td>
-            <td data-val="578800">+578,800</td>
-            <td class="down" data-val="-243600">-243,600</td>
+            <td class="down" data-val="-2410200">-2,410,200</td>
+            <td class="up" data-val="578800">+578,800</td>
+            <td class="down" data-val="-233600">-233,600</td>
             <td class="text-left"><span class="tag-badge">散戶減持</span></td>
         </tr>
         
@@ -339,20 +327,43 @@
                 <strong>09660.HK</strong> 地平線機器人
                 <span class="sector-tag">AI/智駕</span>
             </td>
-            <td data-val="17">
-                <span class="score-pill grade-C">17 分 (C)</span>
+            <td data-val="19">
+                <span class="score-pill grade-C">19 分 (C)</span>
             </td>
-            <td data-val="17">
-                <span class="sub-score" title="籌碼 / 主力 / 技術">7 / 10 / 0</span>
+            <td data-val="19">
+                <span class="sub-score" title="籌碼 / 主力 / 技術">7 / 12 / 0</span>
             </td>
-            <td data-val="3.3500">3.35</td>
+            <td data-val="3.3250">3.33</td>
             <td class="down" data-val="-2.2762">-2.28%</td>
-            <td class="down" data-val="-1.9118">-1.91%</td>
+            <td class="up" data-val="1.8071">+1.81%</td>
             <td data-val="81.4915">81.49%</td>
             <td class="up" data-val="0.1849">+0.18%</td>
-            <td data-val="-123796800">-123,796,800</td>
-            <td class="down" data-val="-11981591">-11,981,591</td>
+            <td class="up" data-val="141714519">+141,714,519</td>
+            <td class="down" data-val="-123796800">-123,796,800</td>
+            <td class="down" data-val="-12328616">-12,328,616</td>
             <td class="text-left"><span class="tag-badge">散戶減持</span></td>
+        </tr>
+        
+        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="00697 首程控股 機械人">
+            <td class="text-left">
+                <strong>00697.HK</strong> 首程控股
+                <span class="sector-tag">機械人</span>
+            </td>
+            <td data-val="19">
+                <span class="score-pill grade-C">19 分 (C)</span>
+            </td>
+            <td data-val="19">
+                <span class="sub-score" title="籌碼 / 主力 / 技術">9 / 10 / 0</span>
+            </td>
+            <td data-val="1.2650">1.26</td>
+            <td class="up" data-val="1.5625">+1.56%</td>
+            <td class="down" data-val="-12.9622">-12.96%</td>
+            <td data-val="77.6887">77.69%</td>
+            <td class="up" data-val="0.5615">+0.56%</td>
+            <td class="down" data-val="-3103253">-3,103,253</td>
+            <td class="down" data-val="-7268000">-7,268,000</td>
+            <td class="down" data-val="-2973613">-2,973,613</td>
+            <td class="text-left"><span class="tag-badge">CR10增+0.6%</span><span class="tag-badge">散戶減持</span></td>
         </tr>
         
         <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="0" data-search="02899 紫金礦業 黃金資源">
@@ -366,13 +377,14 @@
             <td data-val="14">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">4 / 0 / 10</span>
             </td>
-            <td data-val="25.6600">25.66</td>
+            <td data-val="25.6400">25.64</td>
             <td class="down" data-val="-0.7911">-0.79%</td>
-            <td class="down" data-val="-3.3198">-3.32%</td>
+            <td class="down" data-val="-1.5486">-1.55%</td>
             <td data-val="90.5347">90.53%</td>
             <td class="down" data-val="-0.0296">-0.03%</td>
-            <td data-val="-8268300">-8,268,300</td>
-            <td class="up" data-val="852788">+852,788</td>
+            <td class="up" data-val="4855735">+4,855,735</td>
+            <td class="down" data-val="-8268300">-8,268,300</td>
+            <td class="up" data-val="628788">+628,788</td>
             <td class="text-left"><span class="tag-badge">VCP波動收縮</span></td>
         </tr>
         
@@ -387,13 +399,14 @@
             <td data-val="13">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">8 / 0 / 5</span>
             </td>
-            <td data-val="17.3500">17.35</td>
+            <td data-val="17.3000">17.30</td>
             <td class="down" data-val="-1.1418">-1.14%</td>
-            <td class="down" data-val="-2.4078">-2.41%</td>
+            <td class="down" data-val="-3.0774">-3.08%</td>
             <td data-val="90.9828">90.98%</td>
             <td class="up" data-val="0.1921">+0.19%</td>
-            <td data-val="-3539579">-3,539,579</td>
-            <td class="up" data-val="1080026">+1,080,026</td>
+            <td class="up" data-val="1336284">+1,336,284</td>
+            <td class="down" data-val="-3539579">-3,539,579</td>
+            <td class="up" data-val="1012276">+1,012,276</td>
             <td class="text-left"><span class="muted">-</span></td>
         </tr>
         
@@ -408,56 +421,37 @@
             <td data-val="13">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">3 / 0 / 10</span>
             </td>
-            <td data-val="85.4500">85.45</td>
+            <td data-val="85.2500">85.25</td>
             <td class="down" data-val="-5.0000">-5.00%</td>
-            <td class="down" data-val="-5.4801">-5.48%</td>
+            <td class="down" data-val="-5.6375">-5.64%</td>
             <td data-val="90.4837">90.48%</td>
             <td class="down" data-val="-0.0450">-0.05%</td>
-            <td data-val="-935849">-935,849</td>
-            <td class="up" data-val="1727523">+1,727,523</td>
+            <td class="down" data-val="-16047604">-16,047,604</td>
+            <td class="down" data-val="-935849">-935,849</td>
+            <td class="up" data-val="2022543">+2,022,543</td>
             <td class="text-left"><span class="tag-badge">VCP波動收縮</span></td>
         </tr>
         
-        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="0" data-search="01299 友邦保險 保險">
+        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="01686 新意網集團 算力基建">
             <td class="text-left">
-                <strong>01299.HK</strong> 友邦保險
-                <span class="sector-tag">保險</span>
+                <strong>01686.HK</strong> 新意網集團
+                <span class="sector-tag">算力基建</span>
             </td>
             <td data-val="12">
                 <span class="score-pill grade-C">12 分 (C)</span>
             </td>
             <td data-val="12">
-                <span class="sub-score" title="籌碼 / 主力 / 技術">6 / 1 / 5</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術">1 / 1 / 10</span>
             </td>
-            <td data-val="74.4500">74.45</td>
-            <td class="up" data-val="0.6053">+0.61%</td>
-            <td class="up" data-val="1.0427">+1.04%</td>
-            <td data-val="96.6916">96.69%</td>
-            <td class="down" data-val="-0.0014">-0.00%</td>
-            <td data-val="-613800">-613,800</td>
-            <td class="up" data-val="25330">+25,330</td>
-            <td class="text-left"><span class="muted">-</span></td>
-        </tr>
-        
-        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="0" data-search="00700 騰訊控股 科技">
-            <td class="text-left">
-                <strong>00700.HK</strong> 騰訊控股
-                <span class="sector-tag">科技</span>
-            </td>
-            <td data-val="12">
-                <span class="score-pill grade-C">12 分 (C)</span>
-            </td>
-            <td data-val="12">
-                <span class="sub-score" title="籌碼 / 主力 / 技術">1 / 6 / 5</span>
-            </td>
-            <td data-val="351.6000">351.60</td>
-            <td class="down" data-val="-5.5679">-5.57%</td>
-            <td class="down" data-val="-3.0223">-3.02%</td>
-            <td data-val="89.5645">89.56%</td>
-            <td class="down" data-val="-0.0432">-0.04%</td>
-            <td data-val="1898865">+1,898,865</td>
-            <td class="up" data-val="149435">+149,435</td>
-            <td class="text-left"><span class="muted">-</span></td>
+            <td data-val="4.1950">4.20</td>
+            <td class="down" data-val="-5.4842">-5.48%</td>
+            <td class="up" data-val="0.7746">+0.77%</td>
+            <td data-val="76.8520">76.85%</td>
+            <td class="up" data-val="0.0565">+0.06%</td>
+            <td class="up" data-val="1186056">+1,186,056</td>
+            <td class="down" data-val="-1079000">-1,079,000</td>
+            <td class="up" data-val="86500">+86,500</td>
+            <td class="text-left"><span class="tag-badge">VCP波動收縮</span></td>
         </tr>
         
         <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="01818 招金礦業 黃金">
@@ -471,35 +465,37 @@
             <td data-val="11">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">0 / 6 / 5</span>
             </td>
-            <td data-val="16.5900">16.59</td>
+            <td data-val="16.4100">16.41</td>
             <td class="up" data-val="0.6858">+0.69%</td>
-            <td class="up" data-val="0.1916">+0.19%</td>
+            <td class="down" data-val="-1.0019">-1.00%</td>
             <td data-val="94.5277">94.53%</td>
             <td class="up" data-val="0.0212">+0.02%</td>
-            <td data-val="7141419">+7,141,419</td>
-            <td class="up" data-val="412382">+412,382</td>
+            <td class="down" data-val="-7920500">-7,920,500</td>
+            <td class="up" data-val="7141419">+7,141,419</td>
+            <td class="up" data-val="533382">+533,382</td>
             <td class="text-left"><span class="muted">-</span></td>
         </tr>
         
-        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="01686 新意網集團 算力基建">
+        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="0" data-search="01299 友邦保險 保險">
             <td class="text-left">
-                <strong>01686.HK</strong> 新意網集團
-                <span class="sector-tag">算力基建</span>
+                <strong>01299.HK</strong> 友邦保險
+                <span class="sector-tag">保險</span>
             </td>
             <td data-val="11">
                 <span class="score-pill grade-C">11 分 (C)</span>
             </td>
             <td data-val="11">
-                <span class="sub-score" title="籌碼 / 主力 / 技術">1 / 0 / 10</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術">6 / 0 / 5</span>
             </td>
-            <td data-val="4.1900">4.19</td>
-            <td class="down" data-val="-5.4842">-5.48%</td>
-            <td class="down" data-val="-2.1397">-2.14%</td>
-            <td data-val="76.8520">76.85%</td>
-            <td class="up" data-val="0.0565">+0.06%</td>
-            <td data-val="-1079000">-1,079,000</td>
-            <td class="up" data-val="320500">+320,500</td>
-            <td class="text-left"><span class="tag-badge">VCP波動收縮</span></td>
+            <td data-val="74.8000">74.80</td>
+            <td class="up" data-val="0.6053">+0.61%</td>
+            <td class="down" data-val="-1.1643">-1.16%</td>
+            <td data-val="96.6916">96.69%</td>
+            <td class="down" data-val="-0.0014">-0.00%</td>
+            <td class="down" data-val="-728808">-728,808</td>
+            <td class="down" data-val="-613800">-613,800</td>
+            <td class="up" data-val="12596">+12,596</td>
+            <td class="text-left"><span class="muted">-</span></td>
         </tr>
         
         <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="0" data-search="01347 華虹半導體 半導體">
@@ -513,13 +509,14 @@
             <td data-val="10">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">0 / 10 / 0</span>
             </td>
-            <td data-val="81.2500">81.25</td>
+            <td data-val="78.4000">78.40</td>
             <td class="down" data-val="-3.7594">-3.76%</td>
-            <td class="down" data-val="-0.9339">-0.93%</td>
+            <td class="up" data-val="0.2061">+0.21%</td>
             <td data-val="88.2440">88.24%</td>
             <td class="down" data-val="-0.5449">-0.54%</td>
-            <td data-val="-19838976">-19,838,976</td>
-            <td class="down" data-val="-104734">-104,734</td>
+            <td class="up" data-val="20344777">+20,344,777</td>
+            <td class="down" data-val="-19838976">-19,838,976</td>
+            <td class="down" data-val="-196234">-196,234</td>
             <td class="text-left"><span class="tag-badge">散戶減持</span></td>
         </tr>
         
@@ -534,13 +531,14 @@
             <td data-val="7">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">1 / 6 / 0</span>
             </td>
-            <td data-val="67.5000">67.50</td>
+            <td data-val="67.3000">67.30</td>
             <td class="down" data-val="-4.3447">-4.34%</td>
-            <td class="down" data-val="-3.2781">-3.28%</td>
+            <td class="down" data-val="-1.2248">-1.22%</td>
             <td data-val="86.5892">86.59%</td>
             <td class="up" data-val="0.0401">+0.04%</td>
-            <td data-val="3843881">+3,843,881</td>
-            <td class="up" data-val="1147449">+1,147,449</td>
+            <td class="down" data-val="-6495285">-6,495,285</td>
+            <td class="up" data-val="3843881">+3,843,881</td>
+            <td class="up" data-val="1139049">+1,139,049</td>
             <td class="text-left"><span class="muted">-</span></td>
         </tr>
         
@@ -557,11 +555,34 @@
             </td>
             <td data-val="24.4400">24.44</td>
             <td class="down" data-val="-9.4311">-9.43%</td>
-            <td class="down" data-val="-0.1170">-0.12%</td>
+            <td class="down" data-val="-0.7635">-0.76%</td>
             <td data-val="88.0359">88.04%</td>
             <td class="down" data-val="-0.0130">-0.01%</td>
-            <td data-val="21034200">+21,034,200</td>
-            <td class="up" data-val="10701534">+10,701,534</td>
+            <td class="down" data-val="-28577776">-28,577,776</td>
+            <td class="up" data-val="21034200">+21,034,200</td>
+            <td class="up" data-val="12595017">+12,595,017</td>
+            <td class="text-left"><span class="muted">-</span></td>
+        </tr>
+        
+        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="0" data-search="02318 中國平安 保險">
+            <td class="text-left">
+                <strong>02318.HK</strong> 中國平安
+                <span class="sector-tag">保險</span>
+            </td>
+            <td data-val="4">
+                <span class="score-pill grade-C">4 分 (C)</span>
+            </td>
+            <td data-val="4">
+                <span class="sub-score" title="籌碼 / 主力 / 技術">2 / 2 / 0</span>
+            </td>
+            <td data-val="51.6500">51.65</td>
+            <td class="down" data-val="-4.4486">-4.45%</td>
+            <td class="up" data-val="1.7315">+1.73%</td>
+            <td data-val="85.2392">85.24%</td>
+            <td class="down" data-val="-0.0586">-0.06%</td>
+            <td class="up" data-val="2537809">+2,537,809</td>
+            <td class="down" data-val="-276352">-276,352</td>
+            <td class="up" data-val="20279">+20,279</td>
             <td class="text-left"><span class="muted">-</span></td>
         </tr>
         
@@ -578,11 +599,12 @@
             </td>
             <td data-val="1.0100">1.01</td>
             <td class="down" data-val="-11.7117">-11.71%</td>
-            <td class="down" data-val="-2.1185">-2.12%</td>
+            <td class="down" data-val="-2.0061">-2.01%</td>
             <td data-val="79.8282">79.83%</td>
             <td class="up" data-val="0.1645">+0.16%</td>
-            <td data-val="-87799000">-87,799,000</td>
-            <td class="up" data-val="22517878">+22,517,878</td>
+            <td class="up" data-val="25661362">+25,661,362</td>
+            <td class="down" data-val="-87799000">-87,799,000</td>
+            <td class="up" data-val="33456878">+33,456,878</td>
             <td class="text-left"><span class="muted">-</span></td>
         </tr>
         
@@ -597,13 +619,14 @@
             <td data-val="0">
                 <span class="sub-score" title="籌碼 / 主力 / 技術">0 / 0 / 0</span>
             </td>
-            <td data-val="53.0000">53.00</td>
+            <td data-val="51.1000">51.10</td>
             <td class="down" data-val="-7.3609">-7.36%</td>
-            <td class="down" data-val="-7.1482">-7.15%</td>
+            <td class="down" data-val="-3.9829">-3.98%</td>
             <td data-val="81.0416">81.04%</td>
             <td class="down" data-val="-0.3322">-0.33%</td>
-            <td data-val="-32628167">-32,628,167</td>
-            <td class="up" data-val="7524555">+7,524,555</td>
+            <td class="up" data-val="13118865">+13,118,865</td>
+            <td class="down" data-val="-32628167">-32,628,167</td>
+            <td class="up" data-val="8012555">+8,012,555</td>
             <td class="text-left"><span class="muted">-</span></td>
         </tr>
         
