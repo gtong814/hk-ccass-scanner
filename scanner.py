@@ -103,51 +103,62 @@ BROKER_MAP = {
 # ==========================================
 # 1B. 從港交所官方抓取港股通名單並按成交額初篩
 # ==========================================
+GGT_CSV_FILE = DATA_DIR / "ggt_watchlist.csv"
+
 def get_hkex_ggt_watchlist(core_watchlist: dict, max_extra_stocks: int = 45) -> dict:
     """
-    直接從港交所每日滬深港通統計接口（data_tab_daily_YYYYMMDDc.js）獲取全市場港股通活躍標的
+    從本地 data/ggt_watchlist.csv 讀取港股通成分股，並按近 5 日平均成交額挑選最活躍標的
     """
     combined = dict(core_watchlist)
-    ggt_candidates = []
+    if not GGT_CSV_FILE.exists():
+        print("[WARN] 找不到 data/ggt_watchlist.csv，將僅掃描核心自選股。", flush=True)
+        return combined
 
-    # 往回檢查最近 7 個自然日，尋找港交所最新公佈的每日統計 JSON
-    for offset in range(0, 8):
-        dt_str = (datetime.now() - timedelta(days=offset)).strftime("%Y%m%d")
-        url = f"https://www.hkex.com.hk/eng/csm/DailyStat/data_tab_daily_{dt_str}c.js"
-        try:
-            resp = requests.get(url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=15)
-            if resp.status_code != 200 or "tabData" not in resp.text:
+    try:
+        ggt_df = pd.read_csv(GGT_CSV_FILE, dtype={"stock_code": str})
+        ggt_candidates = {}
+        for _, row in ggt_df.iterrows():
+            code = str(row["stock_code"]).strip().zfill(5)
+            if code in combined or not code.isdigit():
+                continue
+            ggt_candidates[code] = {
+                "name": str(row.get("name", f"{code}.HK")).strip(),
+                "sector": str(row.get("sector", "港股通")).strip(),
+            }
+
+        if not ggt_candidates:
+            return combined
+
+        # 批量計算近 5 日平均成交額，選出資金最活躍的前 max_extra_stocks 隻
+        tickers = [f"{int(c):04d}.HK" for c in ggt_candidates.keys()]
+        ticker_to_code = {f"{int(c):04d}.HK": c for c in ggt_candidates.keys()}
+        turnover_list = []
+
+        hist = yf.download(tickers, period="7d", interval="1d", progress=False, group_by="ticker", threads=True)
+        for t in tickers:
+            try:
+                sub = hist[t] if len(tickers) > 1 else hist
+                sub = sub.dropna(subset=["Close", "Volume"])
+                if not sub.empty:
+                    avg_tv = float((sub["Close"] * sub["Volume"]).tail(5).mean())
+                    turnover_list.append((ticker_to_code[t], avg_tv))
+            except Exception:
                 continue
 
-            # 解析港交所 JS 檔案中的 JSON 陣列（索引 2 為港股通(滬)，索引 3 為港股通(深)）
-            json_str = resp.text.split("=", 1)[1].strip().rstrip(";")
-            data = pd.io.json.loads(json_str)
+        turnover_list.sort(key=lambda x: x[1], reverse=True)
+        selected_codes = [c for c, _ in turnover_list[:max_extra_stocks]] or list(ggt_candidates.keys())[:max_extra_stocks]
 
-            for market_idx in [2, 3]:
-                if market_idx >= len(data):
-                    continue
-                content = data[market_idx].get("content", [])
-                for block in content:
-                    table = block.get("table", {})
-                    rows = table.get("tr", [])
-                    for r in rows:
-                        td = r.get("td", [[]])[0]
-                        if len(td) >= 4:
-                            raw_code = re.sub(r"[^\d]", "", str(td[1]))
-                            name = str(td[2]).strip()
-                            turnover_str = re.sub(r"[^\d.]", "", str(td[3]))
-                            if raw_code and turnover_str:
-                                ggt_candidates.append((raw_code.zfill(5), name, float(turnover_str)))
+        for code in selected_codes:
+            combined[code] = ggt_candidates[code]
 
-            if ggt_candidates:
-                print(f"[INFO] 成功讀取港交所 {dt_str} 港股通統計數據，共解析 {len(ggt_candidates)} 筆紀錄", flush=True)
-                break
-        except Exception:
-            continue
+        print(
+            f"[INFO] 港股通名單載入完成：核心 {len(core_watchlist)} 隻 + 活躍港股通 {len(combined) - len(core_watchlist)} 隻（共 {len(combined)} 隻）",
+            flush=True,
+        )
+    except Exception as exc:
+        print(f"[WARN] 讀取港股通 CSV 失敗: {exc}", flush=True)
 
-    if not ggt_candidates:
-        print("[WARN] 未能讀取港交所每日港股通統計接口，將使用核心自選股繼續掃描。", flush=True)
-        return combined
+    return combined
 
     # 合併滬/深重複標的（累加成交額）並按成交額由高至低排序
     turnover_map = {}
