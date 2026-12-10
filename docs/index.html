@@ -56,7 +56,6 @@
     th:hover { color: var(--text); }
     tr:hover { background: #1f242c; }
     
-    /* 共振突破高亮行 */
     tr.row-resonance {
       background: rgba(63, 185, 80, 0.12) !important;
       border-left: 4px solid var(--up);
@@ -95,17 +94,16 @@
 </head>
 <body>
   <div class="container">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
       <h1 style="margin:0;">港股通 CCASS 籌碼集中與動量突破評分儀表板</h1>
       <a href="./backtest.html" style="background:#161b22; color:#3fb950; border:1px solid #3fb950; padding:7px 14px; border-radius:6px; text-decoration:none; font-size:0.86rem; font-weight:600;">📊 查看歷史回測勝率</a>
     </div>
-
-    <div class="meta">最後更新：2026-12-10 18:07 HKT ｜ 滾動窗口：5 個交易日（CCASS 已對齊 T+2 交收並過濾射倉雜訊，技術面同步最新收市）</div>
+    <div class="meta">最後更新：2026-12-10 18:30 HKT ｜ 滾動窗口：5 個交易日（涵蓋自選核心股 + 全市場港股通活躍標的，已對齊 T+2 交收）</div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">監控標的總數</div>
-        <div class="kpi-val">24 隻</div>
+        <div class="kpi-val">25 隻</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">🔥 籌碼 + 突破共振</div>
@@ -566,6 +564,28 @@
             <td class="down" data-val="-19838976">-19,838,976</td>
             <td class="down" data-val="-196234">-196,234</td>
             <td class="text-left"><span class="tag-badge">散戶減持</span></td>
+        </tr>
+        
+        <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="01211 比亞迪股份 新能源車">
+            <td class="text-left">
+                <strong>01211.HK</strong> 比亞迪股份
+                <span class="sector-tag">新能源車</span>
+            </td>
+            <td data-val="8">
+                <span class="score-pill grade-C">8 分 (C)</span>
+            </td>
+            <td data-val="8">
+                <span class="sub-score" title="籌碼 / 主力 / 技術">2 / 6 / 0</span>
+            </td>
+            <td data-val="55.2500">55.25</td>
+            <td class="up" data-val="0.0000">+0.00%</td>
+            <td class="down" data-val="-1.7472">-1.75%</td>
+            <td data-val="88.1349">88.13%</td>
+            <td class="up" data-val="0.0174">+0.02%</td>
+            <td class="down" data-val="-5712128">-5,712,128</td>
+            <td class="up" data-val="2429993">+2,429,993</td>
+            <td class="up" data-val="2959089">+2,959,089</td>
+            <td class="text-left"><span class="muted">-</span></td>
         </tr>
         
         <tr class="" data-resonance="0" data-highscore="0" data-signal="0" data-cr10="1" data-search="03690 美團 科技">
