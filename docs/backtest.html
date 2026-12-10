@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>港股 CCASS 策略歷史回測勝率報告</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#3fb950; --down:#f85149; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif; background:var(--bg); color:var(--text); margin:0; padding:20px; }
+    .container { max-width: 1320px; margin: 0 auto; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+    .back-btn { background:var(--card); color:var(--up); border:1px solid var(--up); padding:8px 14px; border-radius:6px; text-decoration:none; font-size:0.88rem; font-weight:600; }
+    .back-btn:hover { background:rgba(63,185,80,0.15); }
+    .meta { color:var(--muted); font-size:0.86rem; margin-bottom:18px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:20px; }
+    .kpi-card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; }
+    .kpi-label { color:var(--muted); font-size:0.84rem; margin-bottom:6px; }
+    .kpi-val { font-size:1.25rem; font-weight:700; margin-bottom:4px; }
+    .sub-info { font-size:0.8rem; color:var(--muted); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:8px; }
+    table { width:100%; border-collapse:collapse; background:var(--card); white-space:nowrap; }
+    th, td { padding:11px 14px; text-align:right; border-bottom:1px solid var(--border); font-size:0.88rem; }
+    th.text-left, td.text-left { text-align:left; }
+    th { background:#21262d; color:var(--muted); font-weight:600; }
+    .up { color:var(--up); font-weight:600; }
+    .down { color:var(--down); font-weight:600; }
+    .muted { color:var(--muted); }
+    .sector-tag { margin-left:6px; padding:2px 6px; font-size:0.74rem; border-radius:4px; background:#21262d; color:var(--muted); }
+    .badge-res { padding:2px 7px; border-radius:4px; font-size:0.76rem; background:rgba(63,185,80,0.16); color:var(--up); border:1px solid var(--up); }
+    .badge-norm { padding:2px 7px; border-radius:4px; font-size:0.76rem; background:#21262d; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1 style="margin:0; font-size:1.5rem;">📊 CCASS 評分策略歷史回測報告</h1>
+      <a href="./index.html" class="back-btn">← 返回即時掃描儀表板</a>
+    </div>
+    <div class="meta">最後更新：2026-12-10 15:33 HKT ｜ 買入條件：綜合評分 ≥ 55 分（嚴格按 T+2 晚間公佈後於 T+3 收市買入計算，無未來函數）</div>
+    <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">持有 5 個交易日表現</div>
+              <div class="kpi-val muted">累積樣本中...</div>
+              <div class="sub-info">隨每日 CCASS 數據累積自動更新</div>
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-label">持有 10 個交易日表現</div>
+              <div class="kpi-val muted">累積樣本中...</div>
+              <div class="sub-info">隨每日 CCASS 數據累積自動更新</div>
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-label">持有 20 個交易日表現</div>
+              <div class="kpi-val muted">累積樣本中...</div>
+              <div class="sub-info">隨每日 CCASS 數據累積自動更新</div>
+            </div>
+            </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="text-left">股票 / 板塊</th>
+            <th>訊號日 (T+2)</th>
+            <th>進場日 (T+3)</th>
+            <th>進場價</th>
+            <th>當時評分</th>
+            <th class="text-left">訊號類型</th>
+            <th>持有 5 日回報</th>
+            <th>持有 10 日回報</th>
+            <th>持有 20 日回報</th>
+          </tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="text-left"><strong>01177.HK</strong> 中國生物製藥 <span class="sector-tag">生物醫藥</span></td>
+              <td>2026-12-09</td>
+              <td>2026-12-10</td>
+              <td>$5.99</td>
+              <td><strong>56 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
