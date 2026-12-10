@@ -61,7 +61,7 @@ HEADERS = {
     "Referer": HKEX_URL,
 }
 
-# 券商陣營分類字典（已校準港交所 CCASS 參與者編號）
+# 券商陣營分類字典（已校準並擴充常見外資、北水與散戶 CCASS 編號）
 BROKER_MAP = {
     # 外資託管行 / 投行
     "C00019": "INSTITUTION",  # 滙豐銀行 (HSBC)
@@ -86,7 +86,6 @@ BROKER_MAP = {
     "C00033": "RETAIL",       # 中銀香港 (BOCHK)
     "B01590": "RETAIL",       # 盈透證券 (IB)
 }
-
 
 
 # ==========================================
@@ -198,7 +197,7 @@ def fetch_price_history(stock_code: str, days: int = 90) -> pd.DataFrame:
 
 
 # ==========================================
-# 4. 綜合評分演算法（滿分 100 分）
+# 4. 綜合評分演算法（滿分 100 分，平滑計分）
 # ==========================================
 def calculate_breakout_score(
     cr10_chg: float,
@@ -213,20 +212,17 @@ def calculate_breakout_score(
     close_pos: float,
 ) -> dict:
     """
-    優化版平滑評分演算法 (滿分 100 分)：
-    採用線性插值避免邊界跳躍，並針對港股通標的調整籌碼集中度靈敏度
+    評分權重：籌碼集中度 (40分) + 主力與北水資金 (30分) + VCP與突破動量 (30分)
     """
     tags = []
 
     # 1. 籌碼集中度變化 (滿分 40 分)
-    # CR10 5日上升 +1.5% 即拿滿 25 分，按比例平滑給分
     score_cr10 = min(25, max(0, round((cr10_chg / 1.5) * 25)))
     if cr10_chg >= 1.2:
         tags.append(f"CR10急升+{cr10_chg:.1f}%")
     elif cr10_chg >= 0.4:
         tags.append(f"CR10增+{cr10_chg:.1f}%")
 
-    # 持倉券商參與者減少 2.5% 即拿滿 15 分
     score_part = min(15, max(0, round((-part_chg_pct / 2.5) * 15)))
     if part_chg_pct <= -2.0:
         tags.append("貨源明顯歸邊")
@@ -234,7 +230,6 @@ def calculate_breakout_score(
     score_ccass = score_cr10 + score_part
 
     # 2. 主力、北水與散戶流向 (滿分 30 分)
-    # 主力(外資+北水)淨買入佔5日成交達 15% 即拿滿 20 分
     score_smart_flow = min(20, max(0, round((smart_ratio / 0.15) * 20)))
     if smart_ratio >= 0.15:
         tags.append(f"主力吸籌{smart_ratio*100:.0f}%")
@@ -265,75 +260,13 @@ def calculate_breakout_score(
         score_tech += 14
         tags.append("突破20日高")
     elif pd.notna(high20_prev) and (close_price >= high20_prev * 0.95) and close_pos >= 0.5:
-        # 距離20日新高 5% 以內且收市企穩上半部（蓄勢待發）
         score_tech += 8
         tags.append("逼近前高蓄勢")
 
     total = score_ccass + score_smart + score_tech
     grade = "S" if total >= 80 else ("A" if total >= 65 else ("B" if total >= 45 else "C"))
 
-    # 共振條件：籌碼集中得分 >= 22 且 技術突破得分 >= 18
     is_resonance = (score_ccass >= 22) and (score_tech >= 18)
-
-    return {
-        "total": total,
-        "grade": grade,
-        "score_ccass": score_ccass,
-        "score_smart": score_smart,
-        "score_tech": score_tech,
-        "is_resonance": is_resonance,
-        "tags": tags,
-    }
-
-
-    # 1. 籌碼集中度變化 (40 分)
-    if cr10_chg >= 2.0:
-        score_ccass += 25
-        tags.append(f"CR10急升+{cr10_chg:.1f}%")
-    elif cr10_chg >= 1.0:
-        score_ccass += 15
-        tags.append(f"CR10增+{cr10_chg:.1f}%")
-    elif cr10_chg >= 0.3:
-        score_ccass += 8
-
-    if part_chg_pct <= -3.0:
-        score_ccass += 15
-        tags.append("貨源明顯歸邊")
-    elif part_chg_pct < 0:
-        score_ccass += 5
-
-    # 2. 主力、北水與散戶流向 (30 分)
-    if smart_ratio >= 0.20:
-        score_smart += 20
-        tags.append(f"主力吸籌{smart_ratio*100:.0f}%")
-    elif smart_ratio >= 0.12:
-        score_smart += 12
-        tags.append("主力淨買入")
-    elif north_net > 0:
-        score_smart += 6
-
-    if retail_net < 0:
-        score_smart += 10
-        tags.append("散戶減持")
-
-    # 3. 技術形態與放量突破 (30 分)
-    if atr_ratio <= 0.78:
-        score_tech += 10
-        tags.append("VCP波動收縮")
-
-    is_breakout = pd.notna(high20_prev) and (close_price > high20_prev)
-    if is_breakout and vol_ratio >= 1.6 and close_pos >= 0.6:
-        score_tech += 20
-        tags.append(f"放量{vol_ratio:.1f}倍突破")
-    elif is_breakout and vol_ratio >= 1.2:
-        score_tech += 10
-        tags.append("突破20日高")
-
-    total = score_ccass + score_smart + score_tech
-    grade = "S" if total >= 80 else ("A" if total >= 65 else ("B" if total >= 45 else "C"))
-
-    # 共振條件：籌碼集中得分 >= 20 且 技術突破得分 >= 20
-    is_resonance = (score_ccass >= 20) and (score_tech >= 20)
 
     return {
         "total": total,
@@ -365,7 +298,6 @@ def analyze_stock(
     trading_dates = price_df["trade_date"].sort_values().unique()
     date_map = {trading_dates[i]: trading_dates[i - 2] for i in range(2, len(trading_dates))}
 
-    # 計算每日 CR10 集中度及持倉參與者數目
     cr10_records = []
     for c_date, grp in ccass_df.groupby("ccass_date"):
         total_sh = grp["shares"].sum()
@@ -383,7 +315,6 @@ def analyze_stock(
         cr10_df["trade_date"] = cr10_df["ccass_date"].map(date_map)
         cr10_df = cr10_df.dropna(subset=["trade_date"]).sort_values("trade_date")
 
-    # 計算各券商單日持倉變動並對齊 T+2
     df = ccass_df.copy().sort_values(["broker_id", "ccass_date"])
     df["net_change"] = df.groupby("broker_id")["shares"].diff()
     df = df.dropna(subset=["net_change"])
@@ -442,7 +373,6 @@ def analyze_stock(
 
     latest = daily.iloc[-1]
 
-    # CR10 最新值、區間變化及參與者數量變化
     cr10_latest = 0.0
     cr10_chg = 0.0
     part_chg_pct = 0.0
@@ -455,7 +385,6 @@ def analyze_stock(
         if p_ref > 0:
             part_chg_pct = ((p_now - p_ref) / p_ref) * 100.0
 
-    # 取得最新一個交易日的技術指標（解決 T+2 滯後，用最新日線判斷突破啟動點）
     latest_price_row = price_df.iloc[-1]
     latest_close = float(latest_price_row["close"])
     atr_ratio = float(latest_price_row["atr_ratio"])
@@ -513,11 +442,10 @@ def analyze_stock(
 
 
 # ==========================================
-# 6. 生成互動式 HTML 儀表板（含綜合評分與高亮）
+# 6. 生成互動式 HTML 儀表板（含外資/北水/散戶三欄並排）
 # ==========================================
 def generate_html(results: list[dict], updated_at: str) -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    # 預設按「綜合評分」由高至低排列
     results_sorted = sorted(results, key=lambda x: (-x["total_score"], -x["smart_ratio_pct"]))
 
     total_count = len(results_sorted)
@@ -530,6 +458,8 @@ def generate_html(results: list[dict], updated_at: str) -> None:
         chg_cls = "up" if r["price_chg_pct"] >= 0 else "down"
         smart_cls = "up" if r["smart_ratio_pct"] >= 0 else "down"
         cr10_cls = "up" if r["cr10_chg_pct"] >= 0 else "down"
+        inst_cls = "up" if r["inst_net"] >= 0 else "down"
+        north_cls = "up" if r["north_net"] >= 0 else "down"
         retail_cls = "up" if r["retail_net"] >= 0 else "down"
 
         row_cls = "row-resonance" if r["is_resonance"] else ""
@@ -563,7 +493,8 @@ def generate_html(results: list[dict], updated_at: str) -> None:
             <td class="{smart_cls}" data-val="{r['smart_ratio_pct']:.4f}">{r['smart_ratio_pct']:+.2f}%</td>
             <td data-val="{r['cr10_pct']:.4f}">{r['cr10_pct']:.2f}%</td>
             <td class="{cr10_cls}" data-val="{r['cr10_chg_pct']:.4f}">{r['cr10_chg_pct']:+.2f}%</td>
-            <td data-val="{r['north_net']}">{r['north_net']:+,}</td>
+            <td class="{inst_cls}" data-val="{r['inst_net']}">{r['inst_net']:+,}</td>
+            <td class="{north_cls}" data-val="{r['north_net']}">{r['north_net']:+,}</td>
             <td class="{retail_cls}" data-val="{r['retail_net']}">{r['retail_net']:+,}</td>
             <td class="text-left">{tags_html}</td>
         </tr>
@@ -572,7 +503,7 @@ def generate_html(results: list[dict], updated_at: str) -> None:
     table_body = (
         "".join(rows_html)
         if rows_html
-        else '<tr><td colspan="11" style="text-align:center; padding:24px;">暫無數據（請確認港交所盤後數據已更新或檢查執行日誌）。</td></tr>'
+        else '<tr><td colspan="12" style="text-align:center; padding:24px;">暫無數據（請確認港交所盤後數據已更新或檢查執行日誌）。</td></tr>'
     )
 
     template = """<!DOCTYPE html>
@@ -596,7 +527,7 @@ def generate_html(results: list[dict], updated_at: str) -> None:
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
       background: var(--bg); color: var(--text); margin: 0; padding: 20px;
     }
-    .container { max-width: 1400px; margin: 0 auto; }
+    .container { max-width: 1480px; margin: 0 auto; }
     h1 { margin: 0 0 6px 0; font-size: 1.55rem; }
     .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
     .kpi-grid {
@@ -715,8 +646,9 @@ def generate_html(results: list[dict], updated_at: str) -> None:
             <th onclick="sortTable(5, true)">主力淨買/成交 ⇅</th>
             <th onclick="sortTable(6, true)">CR10 集中度 ⇅</th>
             <th onclick="sortTable(7, true)">CR10 __WINDOW__日變化 ⇅</th>
-            <th onclick="sortTable(8, true)">北水淨變動(股) ⇅</th>
-            <th onclick="sortTable(9, true)">散戶淨變動(股) ⇅</th>
+            <th onclick="sortTable(8, true)">外資淨變動(股) ⇅</th>
+            <th onclick="sortTable(9, true)">北水淨變動(股) ⇅</th>
+            <th onclick="sortTable(10, true)">散戶淨變動(股) ⇅</th>
             <th class="text-left">異動訊號標籤</th>
           </tr>
         </thead>
