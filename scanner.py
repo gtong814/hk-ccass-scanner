@@ -61,26 +61,32 @@ HEADERS = {
     "Referer": HKEX_URL,
 }
 
-# 券商陣營分類字典
+# 券商陣營分類字典（已校準港交所 CCASS 參與者編號）
 BROKER_MAP = {
     # 外資託管行 / 投行
     "C00019": "INSTITUTION",  # 滙豐銀行 (HSBC)
     "C00010": "INSTITUTION",  # 花旗銀行 (Citibank)
     "C00039": "INSTITUTION",  # 渣打銀行 (Standard Chartered)
+    "C00093": "INSTITUTION",  # 法國巴黎銀行 (BNP Paribas)
+    "C00074": "INSTITUTION",  # 德意志銀行 (Deutsche Bank)
+    "C00111": "INSTITUTION",  # 法國興業銀行 (Societe Generale)
     "B01274": "INSTITUTION",  # 摩根士丹利 (Morgan Stanley)
     "B01555": "INSTITUTION",  # 摩根大通 (J.P. Morgan)
+    "B01110": "INSTITUTION",  # 摩根大通經紀 (J.P. Morgan Broking)
     "B01451": "INSTITUTION",  # 高盛 (Goldman Sachs)
     "B01161": "INSTITUTION",  # 瑞銀 (UBS)
-    "B01424": "INSTITUTION",  # 美林 (Merrill Lynch)
+    "B01224": "INSTITUTION",  # 美林遠東 (Merrill Lynch)
     # 北水席位（港股通）
     "A00003": "NORTHBOUND",   # 中國證券登記結算（滬港通）
     "A00004": "NORTHBOUND",   # 中國證券登記結算（深港通）
     # 散戶 / 互聯網券商
     "B01955": "RETAIL",       # 富途證券 (Futu)
-    "B01491": "RETAIL",       # 耀才證券 (Bright Smart)
+    "B01668": "RETAIL",       # 耀才證券 (Bright Smart)
+    "B01345": "RETAIL",       # 輝立證券 (Phillip)
     "C00033": "RETAIL",       # 中銀香港 (BOCHK)
     "B01590": "RETAIL",       # 盈透證券 (IB)
 }
+
 
 
 # ==========================================
