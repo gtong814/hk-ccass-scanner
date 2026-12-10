@@ -4,13 +4,14 @@ import random
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import akshare as ak
 import pandas as pd
 import requests
 import yfinance as yf
 from bs4 import BeautifulSoup
 
 # ==========================================
-# 1. 監控名單配置（22 隻港股通核心標的）
+# 1. 核心自選監控名單（必掃標的，24 隻）
 # ==========================================
 WATCHLIST = {
     # 科技與互聯網
@@ -45,11 +46,11 @@ WATCHLIST = {
     # 港口與基建裝備
     "00144": {"name": "招商局港口", "sector": "港口物流"},
     "01766": {"name": "中國中車", "sector": "軌交裝備"},
-
 }
 
 LOOKBACK_WINDOW = 5          # 滾動計算天數（5 個交易日）
-BOOTSTRAP_DAYS = 10          # 首次抓取交易日數（確保扣除 T+2 與差分後仍有完整 5 日）
+BOOTSTRAP_DAYS = 7           # 新入榜股票首次抓取交易日數（確保扣除 T+2 後具完整 5 日並加快掃描）
+MAX_EXTRA_GGT_STOCKS = 45    # 每日額外從全市場港股通中篩選的活躍標的上限（建議 30~60 之間）
 DATA_DIR = Path("data")
 HISTORY_FILE = DATA_DIR / "ccass_history.csv"
 DOCS_DIR = Path("docs")
@@ -90,6 +91,45 @@ BROKER_MAP = {
     "C00033": "RETAIL",       # 中銀香港 (BOCHK)
     "B01590": "RETAIL",       # 盈透證券 (IB)
 }
+
+
+# ==========================================
+# 1B. 動態獲取全市場港股通成分股並初篩活躍股
+# ==========================================
+def get_dynamic_ggt_watchlist(core_watchlist: dict, max_extra_stocks: int = 45) -> dict:
+    """
+    保留核心自選名單，並自動從全市場港股通成分股中篩選成交最活躍/動量較強的標的
+    """
+    combined = dict(core_watchlist)
+    try:
+        ggt_df = ak.stock_hk_ggt_components_em()
+        if ggt_df is not None and not ggt_df.empty and "代码" in ggt_df.columns and "名称" in ggt_df.columns:
+            # 優先按當日成交額由高至低排序，過濾掉流動性不足的冷門股
+            if "成交额" in ggt_df.columns:
+                ggt_df["成交额"] = pd.to_numeric(ggt_df["成交额"], errors="coerce").fillna(0)
+                ggt_df = ggt_df.sort_values("成交额", ascending=False)
+
+            added = 0
+            for _, row in ggt_df.iterrows():
+                code = str(row["代码"]).strip().zfill(5)
+                if not code.isdigit() or code in combined:
+                    continue
+                combined[code] = {
+                    "name": str(row["名称"]).strip(),
+                    "sector": "港股通活躍",
+                }
+                added += 1
+                if added >= max_extra_stocks:
+                    break
+
+        print(
+            f"[INFO] 港股通動態名單載入完成：核心 {len(core_watchlist)} 隻 + 全市場港股通活躍股 {len(combined) - len(core_watchlist)} 隻（共 {len(combined)} 隻）",
+            flush=True,
+        )
+    except Exception as exc:
+        print(f"[WARN] 獲取全市場港股通成分股失敗，將退回使用核心名單: {exc}", flush=True)
+
+    return combined
 
 
 # ==========================================
@@ -178,7 +218,6 @@ def fetch_price_history(stock_code: str, days: int = 90) -> pd.DataFrame:
     )
     df = df[df["volume"] > 0].sort_values("trade_date").reset_index(drop=True)
 
-    # 計算技術突破與 VCP 波動收縮指標
     prev_close = df["close"].shift(1)
     tr = pd.concat([
         df["high"] - df["low"],
@@ -215,9 +254,6 @@ def calculate_breakout_score(
     vol_ratio: float,
     close_pos: float,
 ) -> dict:
-    """
-    評分權重：籌碼集中度 (40分) + 主力與北水資金 (30分) + VCP與突破動量 (30分)
-    """
     tags = []
 
     # 1. 籌碼集中度變化 (滿分 40 分)
@@ -446,7 +482,7 @@ def analyze_stock(
 
 
 # ==========================================
-# 6. 生成互動式 HTML 儀表板（含外資/北水/散戶三欄並排）
+# 6. 生成互動式 HTML 儀表板（含回測按鈕與三欄資金）
 # ==========================================
 def generate_html(results: list[dict], updated_at: str) -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
@@ -568,7 +604,6 @@ def generate_html(results: list[dict], updated_at: str) -> None:
     th:hover { color: var(--text); }
     tr:hover { background: #1f242c; }
     
-    /* 共振突破高亮行 */
     tr.row-resonance {
       background: rgba(63, 185, 80, 0.12) !important;
       border-left: 4px solid var(--up);
@@ -607,12 +642,11 @@ def generate_html(results: list[dict], updated_at: str) -> None:
 </head>
 <body>
   <div class="container">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
       <h1 style="margin:0;">港股通 CCASS 籌碼集中與動量突破評分儀表板</h1>
       <a href="./backtest.html" style="background:#161b22; color:#3fb950; border:1px solid #3fb950; padding:7px 14px; border-radius:6px; text-decoration:none; font-size:0.86rem; font-weight:600;">📊 查看歷史回測勝率</a>
     </div>
-
-    <div class="meta">最後更新：__UPDATED_AT__ HKT ｜ 滾動窗口：__WINDOW__ 個交易日（CCASS 已對齊 T+2 交收並過濾射倉雜訊，技術面同步最新收市）</div>
+    <div class="meta">最後更新：__UPDATED_AT__ HKT ｜ 滾動窗口：__WINDOW__ 個交易日（涵蓋自選核心股 + 全市場港股通活躍標的，已對齊 T+2 交收）</div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -743,13 +777,15 @@ def main() -> None:
     else:
         history_df = pd.DataFrame(columns=["stock_code", "ccass_date", "broker_id", "shares"])
 
+    active_watchlist = get_dynamic_ggt_watchlist(WATCHLIST, max_extra_stocks=MAX_EXTRA_GGT_STOCKS)
+
     session = requests.Session()
     results = []
     new_frames = []
     consecutive_failures = 0
     blocked = False
 
-    for code, meta in WATCHLIST.items():
+    for code, meta in active_watchlist.items():
         print(f"[INFO] Processing {code}.HK ({meta['name']}) ...", flush=True)
         price_df = fetch_price_history(code, days=90)
         if price_df.empty:
