@@ -340,7 +340,7 @@ def calculate_breakout_score(
 
 
 # ==========================================
-# 5. T+2 對齊、射倉過濾、CR10 與綜合分析
+# 5. T+2 對齊、三大射倉排雷過濾、CR10 與綜合分析
 # ==========================================
 def analyze_stock(
     stock_code: str,
@@ -367,13 +367,15 @@ def analyze_stock(
         part_cnt = grp[grp["shares"] > 0]["broker_id"].nunique()
         cr10_records.append({
             "ccass_date": c_date,
+            "total_sh": int(total_sh),
             "cr10": (top10_sh / total_sh) * 100.0,
             "participants": part_cnt,
         })
     cr10_df = pd.DataFrame(cr10_records)
     if not cr10_df.empty:
         cr10_df["trade_date"] = cr10_df["ccass_date"].map(date_map)
-        cr10_df = cr10_df.dropna(subset=["trade_date"]).sort_values("trade_date")
+        cr10_df = cr10_df.dropna(subset=["trade_date"]).sort_values("trade_date").reset_index(drop=True)
+        cr10_df["total_sh_pct_chg"] = cr10_df["total_sh"].pct_change().fillna(0.0)
 
     df = ccass_df.copy().sort_values(["broker_id", "ccass_date"])
     df["net_change"] = df.groupby("broker_id")["shares"].diff()
@@ -387,13 +389,36 @@ def analyze_stock(
 
     merged["group"] = merged["broker_id"].map(BROKER_MAP).fillna("OTHER")
 
-    # 射倉與非二級市場轉倉過濾
-    merged["is_noise"] = merged["net_change"].abs() > (merged["volume"] * 0.85)
+    # 記錄每個交易日觸發的排雷異常類型
+    daily_anomalies: dict[str, set[str]] = {}
+
+    # ---------------------------------------------------------
+    # 排雷規則 1：單日超成交量轉倉 (單一券商淨變動 > 60% * T-2 總成交量)
+    # ---------------------------------------------------------
+    merged["is_noise"] = merged["net_change"].abs() > (merged["volume"] * 0.60)
+    for t_date in merged.loc[merged["is_noise"], "trade_date"].unique():
+        daily_anomalies.setdefault(t_date, set()).add("⚠️超成交量轉倉")
+
+    # ---------------------------------------------------------
+    # 排雷規則 2：CCASS 總倉位跳變 (> 0.5%，實物存倉 / 配股 / 提倉)
+    # ---------------------------------------------------------
+    if not cr10_df.empty:
+        for _, row in cr10_df.iterrows():
+            pct_chg = float(row["total_sh_pct_chg"])
+            if abs(pct_chg) > 0.005:
+                flag_txt = "⚠️疑似存倉入庫" if pct_chg > 0 else "⚠️疑似實物提倉"
+                daily_anomalies.setdefault(row["trade_date"], set()).add(flag_txt)
+
+    # ---------------------------------------------------------
+    # 排雷規則 3：券商一對一精準射倉 (排除北水總戶口，一增一減誤差 < 5%)
+    # ---------------------------------------------------------
     for t_date, grp in merged[~merged["is_noise"]].groupby("trade_date"):
         day_vol = grp["volume"].iloc[0]
         if day_vol <= 0:
             continue
-        big = grp[grp["net_change"].abs() > (day_vol * 0.30)]
+        # 排除滬深港通總戶口，聚焦一般券商/託管行大額對倒
+        non_nb = grp[grp["group"] != "NORTHBOUND"]
+        big = non_nb[non_nb["net_change"].abs() > (day_vol * 0.25)]
         if len(big) < 2:
             continue
         buys = big[big["net_change"] > 0]
@@ -401,8 +426,9 @@ def analyze_stock(
         for b_idx, b_row in buys.iterrows():
             for s_idx, s_row in sells.iterrows():
                 diff_ratio = abs(b_row["net_change"] + s_row["net_change"]) / b_row["net_change"]
-                if diff_ratio < 0.01:
+                if diff_ratio < 0.05:
                     merged.loc[[b_idx, s_idx], "is_noise"] = True
+                    daily_anomalies.setdefault(t_date, set()).add("⚠️一對一射倉")
 
     clean = merged[~merged["is_noise"]].copy()
     if clean.empty:
@@ -423,6 +449,15 @@ def analyze_stock(
     daily = daily.sort_values("trade_date").reset_index(drop=True)
     if len(daily) < window:
         return None
+
+    # 彙整最近 window (5) 個交易日內的排雷警告
+    recent_dates = set(daily["trade_date"].tail(window))
+    warn_tags_set = set()
+    for d in recent_dates:
+        if d in daily_anomalies:
+            warn_tags_set.update(daily_anomalies[d])
+    warn_tags = sorted(warn_tags_set)
+    is_suspicious = len(warn_tags) > 0
 
     daily["inst_cum"] = daily["INSTITUTION"].rolling(window).sum()
     daily["north_cum"] = daily["NORTHBOUND"].rolling(window).sum()
@@ -474,6 +509,7 @@ def analyze_stock(
         (smart_ratio_val > 0.15)
         and (retail_net_val < 0)
         and (float(latest["price_chg"] or 0) < 0.08)
+        and (not is_suspicious)
     )
 
     return {
@@ -498,11 +534,13 @@ def analyze_stock(
         "score_tech": score_info["score_tech"],
         "is_resonance": score_info["is_resonance"],
         "tags": score_info["tags"],
+        "warn_tags": warn_tags,
+        "is_suspicious": is_suspicious,
     }
 
 
 # ==========================================
-# 6. 生成互動式 HTML 儀表板（含回測按鈕與三欄資金）
+# 6. 生成互動式 HTML 儀表板（含回測按鈕、三欄資金與射倉排雷）
 # ==========================================
 def generate_html(results: list[dict], updated_at: str) -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
@@ -529,15 +567,19 @@ def generate_html(results: list[dict], updated_at: str) -> None:
         tags_list = list(r["tags"])
         if r["signal"] and "隱蔽吸籌" not in tags_list:
             tags_list.insert(0, "隱蔽吸籌")
-        tags_html = "".join(f'<span class="tag-badge">{t}</span>' for t in tags_list) or '<span class="muted">-</span>'
+
+        warn_html = "".join(f'<span class="tag-warn">{w}</span>' for w in r["warn_tags"])
+        normal_html = "".join(f'<span class="tag-badge">{t}</span>' for t in tags_list)
+        tags_html = (warn_html + normal_html) or '<span class="muted">-</span>'
 
         res_attr = "1" if r["is_resonance"] else "0"
         high_attr = "1" if r["total_score"] >= 65 else "0"
         sig_attr = "1" if r["signal"] else "0"
         cr10_attr = "1" if r["cr10_chg_pct"] > 0 else "0"
+        clean_attr = "0" if r["is_suspicious"] else "1"
 
         rows_html.append(f"""
-        <tr class="{row_cls}" data-resonance="{res_attr}" data-highscore="{high_attr}" data-signal="{sig_attr}" data-cr10="{cr10_attr}" data-search="{r['stock_code']} {r['name']} {r['sector']}">
+        <tr class="{row_cls}" data-resonance="{res_attr}" data-highscore="{high_attr}" data-signal="{sig_attr}" data-cr10="{cr10_attr}" data-clean="{clean_attr}" data-search="{r['stock_code']} {r['name']} {r['sector']}">
             <td class="text-left">
                 {pulse_html}<strong>{r['stock_code']}.HK</strong> {r['name']}
                 <span class="sector-tag">{r['sector']}</span>
@@ -658,6 +700,11 @@ def generate_html(results: list[dict], updated_at: str) -> None:
       border-radius: 4px; font-size: 0.76rem; background: rgba(63, 185, 80, 0.14);
       color: var(--up); border: 1px solid rgba(63, 185, 80, 0.35);
     }
+    .tag-warn {
+      display: inline-block; padding: 2px 7px; margin-right: 4px;
+      border-radius: 4px; font-size: 0.76rem; background: rgba(248, 81, 73, 0.16);
+      color: #ff7b72; border: 1px solid rgba(248, 81, 73, 0.45); font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -666,7 +713,7 @@ def generate_html(results: list[dict], updated_at: str) -> None:
       <h1 style="margin:0;">港股通 CCASS 籌碼集中與動量突破評分儀表板</h1>
       <a href="./backtest.html" style="background:#161b22; color:#3fb950; border:1px solid #3fb950; padding:7px 14px; border-radius:6px; text-decoration:none; font-size:0.86rem; font-weight:600;">📊 查看歷史回測勝率</a>
     </div>
-    <div class="meta">最後更新：__UPDATED_AT__ HKT ｜ 滾動窗口：__WINDOW__ 個交易日（核心自選股 + 港股通活躍標的，已對齊 T+2 交收）</div>
+    <div class="meta">最後更新：__UPDATED_AT__ HKT ｜ 滾動窗口：__WINDOW__ 個交易日（核心自選股 + 港股通活躍標的，已對齊 T+2 交收並內建三大射倉排雷）</div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -693,6 +740,7 @@ def generate_html(results: list[dict], updated_at: str) -> None:
       <button class="btn" onclick="filterRows('highscore', this)">⭐ S/A級高分 (≥65分)</button>
       <button class="btn" onclick="filterRows('signal', this)">隱蔽吸籌</button>
       <button class="btn" onclick="filterRows('cr10', this)">CR10 集中度上升</button>
+      <button class="btn" onclick="filterRows('clean', this)">🛡️ 排除疑似射倉</button>
       <input type="text" class="search-box" id="searchInput" placeholder="搜尋代號、名稱或板塊..." onkeyup="applySearch()" />
     </div>
 
@@ -741,7 +789,8 @@ def generate_html(results: list[dict], updated_at: str) -> None:
           (currentFilter === 'resonance' && tr.dataset.resonance === '1') ||
           (currentFilter === 'highscore' && tr.dataset.highscore === '1') ||
           (currentFilter === 'signal' && tr.dataset.signal === '1') ||
-          (currentFilter === 'cr10' && tr.dataset.cr10 === '1');
+          (currentFilter === 'cr10' && tr.dataset.cr10 === '1') ||
+          (currentFilter === 'clean' && tr.dataset.clean === '1');
         const matchText = tr.dataset.search.toLowerCase().includes(q);
         tr.style.display = (matchMode && matchText) ? '' : 'none';
       });
