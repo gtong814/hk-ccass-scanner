@@ -297,19 +297,20 @@ def calculate_breakout_score(
     smart_ratio: float,
     north_net: int,
     retail_net: int,
-    mrs: float,
-    mrs_rising: bool,
-    excess_ret_63d: float,
-    is_stage2: bool,
-    dist_52w_high: float,
     atr_ratio: float,
-    vol_dry_ratio: float,
     close_price: float,
     high20_prev: float,
     vol_ratio: float,
     close_pos: float,
-    is_high_risk: bool,
+    mrs: float = 0.0,
+    mrs_rising: bool = False,
+    excess_ret_63d: float = 0.0,
+    is_stage2: bool = False,
+    dist_52w_high: float = -99.0,
+    vol_dry_ratio: float = 1.0,
+    is_high_risk: bool = False,
 ) -> dict:
+
     tags = []
 
     # 1. 籌碼集中度 (滿分 25 分)
