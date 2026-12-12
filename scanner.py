@@ -248,7 +248,7 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, d
     df = df[df["volume"] > 0].sort_values("trade_date").reset_index(drop=True)
 
     # 合併 2800.HK 計算 Mansfield RS 與 63 日超額回報
-       if bench_df is not None and not bench_df.empty:
+    if bench_df is not None and not bench_df.empty:
         df = df.merge(bench_df, on="trade_date", how="left")
         df["bench_close"] = df["bench_close"].ffill()
         df["rs_ratio"] = df["close"] / df["bench_close"]
