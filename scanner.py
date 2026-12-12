@@ -231,7 +231,7 @@ def fetch_benchmark_2800(days: int = 380) -> pd.DataFrame:
     return df[["trade_date", "Close"]].rename(columns={"Close": "bench_close"}).dropna()
 
 
-def fetch_price_history(stock_code: str, bench_df: pd.DataFrame, days: int = 380) -> pd.DataFrame:
+def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, days: int = 380) -> pd.DataFrame:
     ticker = f"{int(stock_code):04d}.HK"
     df = yf.download(ticker, period=f"{days}d", interval="1d", progress=False, auto_adjust=True)
     if df.empty:
@@ -248,7 +248,7 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame, days: int = 380
     df = df[df["volume"] > 0].sort_values("trade_date").reset_index(drop=True)
 
     # 合併 2800.HK 計算 Mansfield RS 與 63 日超額回報
-    if not bench_df.empty:
+       if bench_df is not None and not bench_df.empty:
         df = df.merge(bench_df, on="trade_date", how="left")
         df["bench_close"] = df["bench_close"].ffill()
         df["rs_ratio"] = df["close"] / df["bench_close"]
