@@ -582,6 +582,11 @@ def calculate_breakout_score_v2(
     }
 
 
+def calculate_breakout_score(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    """相容既有外部匯入介面（如 backtest.py）：轉呼叫 calculate_breakout_score_v2。"""
+    return calculate_breakout_score_v2(*args, **kwargs)
+
+
 # ==========================================
 # 5. T+2 對齊、分級射倉排雷過濾、CR10 與綜合分析
 # ==========================================
