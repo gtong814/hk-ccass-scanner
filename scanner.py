@@ -1,8 +1,13 @@
+from __future__ import annotations
+
+import html as _html
+import json
+import random
 import re
 import time
-import random
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import requests
@@ -12,7 +17,7 @@ from bs4 import BeautifulSoup
 # ==========================================
 # 1. 核心自選監控名單（必掃標的，25 隻）
 # ==========================================
-WATCHLIST = {
+WATCHLIST: dict[str, dict[str, str]] = {
     # 科技與互聯網
     "00700": {"name": "騰訊控股", "sector": "科技"},
     "09988": {"name": "阿里巴巴", "sector": "科技"},
@@ -51,6 +56,9 @@ WATCHLIST = {
 LOOKBACK_WINDOW = 5          # 滾動計算天數（5 個交易日）
 BOOTSTRAP_DAYS = 7           # 新入榜股票首次抓取交易日數（確保扣除 T+2 後具完整 5 日）
 MAX_EXTRA_GGT_STOCKS = 45    # 每日額外從港股通名單中篩選的活躍股上限
+MIN_TURNOVER_HKD = 30_000_000.0
+HKT_TZ = timezone(timedelta(hours=8))
+
 DATA_DIR = Path("data")
 HISTORY_FILE = DATA_DIR / "ccass_history.csv"
 GGT_CSV_FILE = DATA_DIR / "ggt_watchlist.csv"
@@ -68,7 +76,7 @@ HEADERS = {
 }
 
 # 券商陣營分類字典（外資、北水與散戶 CCASS 編號）
-BROKER_MAP = {
+BROKER_MAP: dict[str, str] = {
     # 外資託管行 / 投行
     "C00019": "INSTITUTION",  # 滙豐銀行 (HSBC)
     "C00010": "INSTITUTION",  # 花旗銀行 (Citibank)
@@ -97,7 +105,10 @@ BROKER_MAP = {
 # ==========================================
 # 1B. 從本地 CSV 讀取港股通名單並按成交額初篩
 # ==========================================
-def get_hkex_ggt_watchlist(core_watchlist: dict, max_extra_stocks: int = 45) -> dict:
+def get_hkex_ggt_watchlist(
+    core_watchlist: dict[str, dict[str, str]],
+    max_extra_stocks: int = MAX_EXTRA_GGT_STOCKS,
+) -> dict[str, dict[str, str]]:
     combined = dict(core_watchlist)
     if not GGT_CSV_FILE.exists():
         print("[WARN] 找不到 data/ggt_watchlist.csv，將僅掃描核心自選股。", flush=True)
@@ -105,9 +116,9 @@ def get_hkex_ggt_watchlist(core_watchlist: dict, max_extra_stocks: int = 45) -> 
 
     try:
         ggt_df = pd.read_csv(GGT_CSV_FILE, dtype={"stock_code": str})
-        ggt_candidates = {}
+        ggt_candidates: dict[str, dict[str, str]] = {}
         for _, row in ggt_df.iterrows():
-            code = str(row["stock_code"]).strip().zfill(5)
+            code = str(row.get("stock_code", "")).strip().zfill(5)
             if code in combined or not code.isdigit():
                 continue
             ggt_candidates[code] = {
@@ -120,7 +131,7 @@ def get_hkex_ggt_watchlist(core_watchlist: dict, max_extra_stocks: int = 45) -> 
 
         tickers = [f"{int(c):04d}.HK" for c in ggt_candidates.keys()]
         ticker_to_code = {f"{int(c):04d}.HK": c for c in ggt_candidates.keys()}
-        turnover_list = []
+        turnover_list: list[tuple[str, float]] = []
 
         hist = yf.download(tickers, period="7d", interval="1d", progress=False, group_by="ticker", threads=True)
         for t in tickers:
@@ -150,7 +161,7 @@ def get_hkex_ggt_watchlist(core_watchlist: dict, max_extra_stocks: int = 45) -> 
 
 
 # ==========================================
-# 2. 港交所 CCASS 數據抓取
+# 2. 港交所 CCASS 數據抓取與歷史紀錄管理
 # ==========================================
 def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -> tuple[pd.DataFrame, bool]:
     try:
@@ -168,7 +179,7 @@ def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -
             "__VIEWSTATE": viewstate["value"] if viewstate else "",
             "__VIEWSTATEGENERATOR": viewstategen["value"] if viewstategen else "",
             "__EVENTVALIDATION": eventval["value"] if eventval else "",
-            "today": datetime.now().strftime("%Y%m%d"),
+            "today": datetime.now(HKT_TZ).strftime("%Y%m%d"),
             "sortBy": "shareholding",
             "sortDirection": "desc",
             "alertMsg": "",
@@ -184,7 +195,7 @@ def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -
         res_post.raise_for_status()
         post_soup = BeautifulSoup(res_post.text, "html.parser")
 
-        rows = []
+        rows: list[dict[str, Any]] = []
         table = post_soup.find("table", class_="table-scroll")
         if not table or not table.find("tbody"):
             return pd.DataFrame(), True
@@ -216,18 +227,41 @@ def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -
         return pd.DataFrame(), False
 
 
+def load_ccass_history() -> pd.DataFrame:
+    if not HISTORY_FILE.exists():
+        return pd.DataFrame(columns=["stock_code", "ccass_date", "broker_id", "shares"])
+    try:
+        df = pd.read_csv(HISTORY_FILE, dtype={"stock_code": str, "ccass_date": str, "broker_id": str})
+        df["stock_code"] = df["stock_code"].str.zfill(5)
+        df["shares"] = pd.to_numeric(df["shares"], errors="coerce").fillna(0).astype("int64")
+        return df.drop_duplicates(subset=["stock_code", "ccass_date", "broker_id"], keep="last")
+    except Exception as exc:
+        print(f"[WARN] 讀取歷史 CCASS 失敗，改用空白紀錄: {exc}", flush=True)
+        return pd.DataFrame(columns=["stock_code", "ccass_date", "broker_id", "shares"])
+
+
+def save_ccass_history(df: pd.DataFrame) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    clean_df = (
+        df.drop_duplicates(subset=["stock_code", "ccass_date", "broker_id"], keep="last")
+        .sort_values(["stock_code", "ccass_date", "broker_id"])
+        .reset_index(drop=True)
+    )
+    clean_df.to_csv(HISTORY_FILE, index=False)
+
+
 # ==========================================
 # 3. 股價、2800.HK 相對強度、Stage 2 與波幅獲取
 # ==========================================
 def fetch_benchmark_2800(days: int = 380) -> pd.DataFrame:
-    """抓取 2800.HK 盈富基金日線作為跑贏大市基準"""
     df = yf.download("2800.HK", period=f"{days}d", interval="1d", progress=False, auto_adjust=True)
     if df.empty:
         return pd.DataFrame()
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
     df = df.reset_index()
-    df["trade_date"] = pd.to_datetime(df["Date"]).dt.strftime("%Y-%m-%d")
+    date_col = "Date" if "Date" in df.columns else df.columns[0]
+    df["trade_date"] = pd.to_datetime(df[date_col]).dt.strftime("%Y-%m-%d")
     return df[["trade_date", "Close"]].rename(columns={"Close": "bench_close"}).dropna()
 
 
@@ -241,13 +275,22 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, d
         df.columns = df.columns.get_level_values(0)
 
     df = df.reset_index()
-    df["trade_date"] = pd.to_datetime(df["Date"]).dt.strftime("%Y-%m-%d")
-    df = df[["trade_date", "High", "Low", "Close", "Volume"]].rename(
-        columns={"High": "high", "Low": "low", "Close": "close", "Volume": "volume"}
+    date_col = "Date" if "Date" in df.columns else df.columns[0]
+    df["trade_date"] = pd.to_datetime(df[date_col]).dt.strftime("%Y-%m-%d")
+    df = df[["trade_date", "Open", "High", "Low", "Close", "Volume"]].rename(
+        columns={
+            "Open": "open",
+            "High": "high",
+            "Low": "low",
+            "Close": "close",
+            "Volume": "volume",
+        }
     )
     df = df[df["volume"] > 0].sort_values("trade_date").reset_index(drop=True)
+    if df.empty:
+        return df
 
-    # 合併 2800.HK 計算 Mansfield RS 與 63 日超額回報
+    # 合併 2800.HK 計算 Mansfield RS
     if bench_df is not None and not bench_df.empty:
         df = df.merge(bench_df, on="trade_date", how="left")
         df["bench_close"] = df["bench_close"].ffill()
@@ -266,12 +309,16 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, d
 
     # VCP 波幅 (ATR) 與縮量蓄勢
     prev_close = df["close"].shift(1)
-    tr = pd.concat([
-        df["high"] - df["low"],
-        (df["high"] - prev_close).abs(),
-        (df["low"] - prev_close).abs()
-    ], axis=1).max(axis=1)
+    tr = pd.concat(
+        [
+            df["high"] - df["low"],
+            (df["high"] - prev_close).abs(),
+            (df["low"] - prev_close).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
 
+    df["atr14"] = tr.rolling(14).mean()
     df["atr10"] = tr.rolling(10).mean()
     df["atr60"] = tr.rolling(60).mean()
     df["atr_ratio"] = (df["atr10"] / df["atr60"]).fillna(1.0)
@@ -282,6 +329,10 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, d
     df["vol_ratio"] = (df["volume"] / df["vol_ma20"]).fillna(1.0)
     df["vol_dry_ratio"] = (df["vol_ma5"] / df["vol_ma20"]).fillna(1.0)
 
+    # 成交額（HKD 近似）與近 5 日均額
+    df["turnover_hkd"] = df["close"] * df["volume"]
+    df["avg_turnover_5d"] = df["turnover_hkd"].rolling(5, min_periods=1).mean()
+
     day_range = (df["high"] - df["low"]).replace(0, float("nan"))
     df["close_pos"] = ((df["close"] - df["low"]) / day_range).fillna(0.5)
 
@@ -289,9 +340,41 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, d
 
 
 # ==========================================
-# 4. 新版綜合評分演算法（滿分 100 分：籌碼25 + 主力25 + RS25 + 趨勢蓄勢25）
+# 4. 硬性否決門檻 + 新版綜合評分演算法
 # ==========================================
-def calculate_breakout_score(
+def passes_hard_gate(
+    close_price: float,
+    high_price: float,
+    low_price: float,
+    high20_prev: float,
+    vol_ratio: float,
+    close_pos: float,
+    avg_turnover_hkd: float,
+    is_high_risk: bool,
+    price_chg_5d: float,
+    min_turnover_hkd: float = MIN_TURNOVER_HKD,
+) -> tuple[bool, list[str]]:
+    reasons: list[str] = []
+
+    if pd.notna(avg_turnover_hkd) and avg_turnover_hkd < min_turnover_hkd:
+        reasons.append("成交額不足")
+
+    is_breakout_attempt = pd.notna(high20_prev) and (close_price > high20_prev)
+    if is_breakout_attempt:
+        rng = max(high_price - low_price, close_price * 0.002)
+        upper_wick_ratio = (high_price - close_price) / rng
+        if upper_wick_ratio > 0.40 or close_pos < 0.55:
+            reasons.append("突破日上影偏長或收盤偏弱")
+        if vol_ratio < 1.2:
+            reasons.append("突破量能不足")
+
+    if is_high_risk and price_chg_5d > 0.08:
+        reasons.append("高位射倉派發風險")
+
+    return len(reasons) == 0, reasons
+
+
+def calculate_breakout_score_v2(
     cr10_chg: float,
     part_chg_pct: float,
     smart_ratio: float,
@@ -309,24 +392,40 @@ def calculate_breakout_score(
     dist_52w_high: float = -99.0,
     vol_dry_ratio: float = 1.0,
     is_high_risk: bool = False,
-) -> dict:
+    gate_pass: bool = True,
+) -> dict[str, Any]:
+    if not gate_pass:
+        return {
+            "total": 0,
+            "grade": "REJECT",
+            "score_ccass": 0,
+            "score_smart": 0,
+            "score_tech": 0,
+            "is_resonance": False,
+            "tags": ["🚫未過硬門檻"],
+        }
 
-    tags = []
+    tags: list[str] = []
 
-    # 1. 籌碼集中度 (滿分 25 分)
-    score_cr10 = min(15, max(0, round((cr10_chg / 0.8) * 15)))
+    # 1. 籌碼集中度與資金配合 (滿分 25 分)
+    score_cr10 = min(14, max(0, round((cr10_chg / 0.8) * 14)))
     if cr10_chg >= 1.0:
         tags.append(f"CR10急升+{cr10_chg:.1f}%")
     elif cr10_chg >= 0.4:
         tags.append(f"CR10增+{cr10_chg:.1f}%")
 
-    score_retail = 10 if retail_net < 0 else 0
+    score_retail = 7 if retail_net < 0 else 0
     if retail_net < 0:
         tags.append("散戶減持")
+
+    score_north_bonus = 4 if north_net > 0 else 0
+    if north_net > 0:
+        tags.append("北水淨買")
+
     if part_chg_pct <= -2.0:
         tags.append("貨源歸邊")
 
-    score_ccass = score_cr10 + score_retail
+    score_ccass = min(25, score_cr10 + score_retail + score_north_bonus)
 
     # 2. 淨化主力資金流向 (滿分 25 分)
     score_smart = min(25, max(0, round((smart_ratio / 0.10) * 25)))
@@ -334,11 +433,10 @@ def calculate_breakout_score(
         tags.append(f"主力吸籌{smart_ratio*100:.0f}%")
     elif smart_ratio >= 0.05:
         tags.append("主力淨買入")
-    elif north_net > 0 and score_smart < 6:
-        score_smart = 6
 
     if is_high_risk:
         score_smart = max(0, score_smart - 20)
+        tags.append("⚠️異常降權")
 
     # 3. 相對強度 RS vs 2800.HK (滿分 25 分)
     score_rs = 0
@@ -352,7 +450,7 @@ def calculate_breakout_score(
     elif excess_ret_63d > 0:
         score_rs += 5
 
-    # 4. 趨勢與準備向上蓄勢 (滿分 25 分)
+    # 4. 趨勢與蓄勢／有效突破 (滿分 25 分)
     score_trend = 0
     if is_stage2:
         score_trend += 10
@@ -360,18 +458,19 @@ def calculate_breakout_score(
     if dist_52w_high >= -20.0:
         score_trend += 5
 
-    is_vcp = atr_ratio <= 0.88
-    if is_vcp:
+    if atr_ratio <= 0.88:
         score_trend += 5
         tags.append("VCP波動收縮")
 
     is_breakout = pd.notna(high20_prev) and (close_price > high20_prev)
-    if is_breakout and vol_ratio >= 1.5 and close_pos >= 0.6:
+    if is_breakout and vol_ratio >= 1.5 and close_pos >= 0.65:
         score_trend += 5
         tags.append(f"放量{vol_ratio:.1f}倍突破")
+    elif is_breakout and vol_ratio >= 1.2 and close_pos >= 0.55:
+        score_trend += 3
+        tags.append("溫和突破20日高")
     elif is_breakout:
-        score_trend += 5
-        tags.append("突破20日高")
+        tags.append("弱勢突破留意")
     elif vol_dry_ratio <= 0.85:
         score_trend += 5
         tags.append("🔇縮量蓄勢")
@@ -379,11 +478,10 @@ def calculate_breakout_score(
         score_trend += 3
         tags.append("逼近前高蓄勢")
 
-    score_tech_rs = score_rs + score_trend
+    score_tech_rs = min(25, score_rs + score_trend)
     total = score_ccass + score_smart + score_tech_rs
     grade = "S" if total >= 80 else ("A" if total >= 65 else ("B" if total >= 50 else "C"))
 
-    # 共振定義：高分 + 跑贏2800 + 多頭排列 + 非高危射倉
     is_resonance = bool(
         (total >= 65)
         and (mrs > 0)
@@ -407,11 +505,11 @@ def calculate_breakout_score(
 # ==========================================
 def analyze_stock(
     stock_code: str,
-    meta: dict,
+    meta: dict[str, str],
     price_df: pd.DataFrame,
     ccass_df: pd.DataFrame,
-    window: int = 5,
-) -> dict | None:
+    window: int = LOOKBACK_WINDOW,
+) -> dict[str, Any] | None:
     if price_df.empty or ccass_df.empty or len(price_df) < window + 3:
         return None
 
@@ -419,21 +517,24 @@ def analyze_stock(
     ccass_df["shares"] = pd.to_numeric(ccass_df["shares"], errors="coerce").fillna(0).astype("int64")
 
     trading_dates = price_df["trade_date"].sort_values().unique()
+    if len(trading_dates) < 3:
+        return None
     date_map = {trading_dates[i]: trading_dates[i - 2] for i in range(2, len(trading_dates))}
 
-    cr10_records = []
+    cr10_records: list[dict[str, Any]] = []
     for c_date, grp in ccass_df.groupby("ccass_date"):
-        total_sh = grp["shares"].sum()
+        total_sh = int(grp["shares"].sum())
         if total_sh <= 0:
             continue
-        top10_sh = grp.nlargest(10, "shares")["shares"].sum()
-        part_cnt = grp[grp["shares"] > 0]["broker_id"].nunique()
+        top10_sh = int(grp.nlargest(10, "shares")["shares"].sum())
+        part_cnt = int(grp[grp["shares"] > 0]["broker_id"].nunique())
         cr10_records.append({
             "ccass_date": c_date,
-            "total_sh": int(total_sh),
+            "total_sh": total_sh,
             "cr10": (top10_sh / total_sh) * 100.0,
             "participants": part_cnt,
         })
+
     cr10_df = pd.DataFrame(cr10_records)
     if not cr10_df.empty:
         cr10_df["trade_date"] = cr10_df["ccass_date"].map(date_map)
@@ -450,7 +551,6 @@ def analyze_stock(
     if merged.empty:
         return None
 
-    # 併入當日 CCASS 總倉位，用作「實質性門檻」判斷
     if not cr10_df.empty:
         merged = merged.merge(cr10_df[["trade_date", "total_sh"]], on="trade_date", how="left")
         merged["total_sh"] = merged["total_sh"].ffill().fillna(0)
@@ -460,13 +560,9 @@ def analyze_stock(
     merged["group"] = merged["broker_id"].map(BROKER_MAP).fillna("OTHER")
     merged["is_noise"] = False
 
-    # 分級異常記錄：高危射倉 (high_risk) vs 託管調倉 (neutral)
     daily_high_risk: dict[str, set[str]] = {}
     daily_neutral: dict[str, set[str]] = {}
 
-    # ---------------------------------------------------------
-    # 優化排雷 1：區分「託管調倉」與「非託管高危射倉」（加入 0.3% 實質門檻）
-    # ---------------------------------------------------------
     for idx, row in merged.iterrows():
         abs_chg = abs(row["net_change"])
         vol = row["volume"]
@@ -482,22 +578,15 @@ def analyze_stock(
             else:
                 daily_neutral.setdefault(t_date, set()).add("🔄託管調倉")
 
-    # ---------------------------------------------------------
-    # 優化排雷 2：CCASS 總倉位跳變 (> 0.8%，實物存倉 / 配股 / 提倉)
-    # ---------------------------------------------------------
     if not cr10_df.empty:
         for _, row in cr10_df.iterrows():
             pct_chg = float(row["total_sh_pct_chg"])
             if abs(pct_chg) > 0.008:
-                flag_txt = "🔴疑似存倉入庫" if pct_chg > 0 else "🔄疑似實物提倉"
                 if pct_chg > 0:
-                    daily_high_risk.setdefault(row["trade_date"], set()).add(flag_txt)
+                    daily_high_risk.setdefault(row["trade_date"], set()).add("🔴疑似存倉入庫")
                 else:
-                    daily_neutral.setdefault(row["trade_date"], set()).add(flag_txt)
+                    daily_neutral.setdefault(row["trade_date"], set()).add("🔄疑似實物提倉")
 
-    # ---------------------------------------------------------
-    # 優化排雷 3：非託管券商一對一精準射倉 (一增一減誤差 < 5%)
-    # ---------------------------------------------------------
     for t_date, grp in merged[~merged["is_noise"]].groupby("trade_date"):
         day_vol = grp["volume"].iloc[0]
         if day_vol <= 0:
@@ -540,8 +629,8 @@ def analyze_stock(
         return None
 
     recent_dates = set(daily["trade_date"].tail(window))
-    warn_tags_set = set()
-    neutral_tags_set = set()
+    warn_tags_set: set[str] = set()
+    neutral_tags_set: set[str] = set()
     for d in recent_dates:
         if d in daily_high_risk:
             warn_tags_set.update(daily_high_risk[d])
@@ -573,14 +662,17 @@ def analyze_stock(
         if p_ref > 0:
             part_chg_pct = ((p_now - p_ref) / p_ref) * 100.0
 
-    # 提取最新技術與 2800.HK 相對強度數據
     latest_price_row = price_df.iloc[-1]
     latest_close = float(latest_price_row["close"])
+    latest_high = float(latest_price_row["high"])
+    latest_low = float(latest_price_row["low"])
     atr_ratio = float(latest_price_row["atr_ratio"])
+    atr14 = float(latest_price_row["atr14"]) if pd.notna(latest_price_row["atr14"]) else 0.0
     vol_dry_ratio = float(latest_price_row["vol_dry_ratio"])
     high20_prev = latest_price_row["high20_prev"]
     vol_ratio = float(latest_price_row["vol_ratio"])
     close_pos = float(latest_price_row["close_pos"])
+    avg_turnover_5d = float(latest_price_row["avg_turnover_5d"])
 
     mrs_now = float(latest_price_row["mrs"]) if pd.notna(latest_price_row["mrs"]) else 0.0
     mrs_10d_ago = float(price_df["mrs"].iloc[-11]) if len(price_df) >= 11 and pd.notna(price_df["mrs"].iloc[-11]) else mrs_now
@@ -596,7 +688,8 @@ def analyze_stock(
     ma200_now = latest_price_row["ma200"]
     ma200_20d_ago = price_df["ma200"].iloc[-20] if len(price_df) >= 20 else ma200_now
     is_stage2 = bool(
-        pd.notna(ma50_now) and pd.notna(ma200_now)
+        pd.notna(ma50_now)
+        and pd.notna(ma200_now)
         and (latest_close > ma50_now)
         and (ma50_now > ma200_now)
         and (pd.isna(ma200_20d_ago) or ma200_now >= ma200_20d_ago)
@@ -604,11 +697,24 @@ def analyze_stock(
     dist_52w_high = float(latest_price_row["dist_52w_high"]) if pd.notna(latest_price_row["dist_52w_high"]) else -99.0
 
     smart_ratio_val = float(latest["smart_ratio"]) if pd.notna(latest["smart_ratio"]) else 0.0
+    price_chg_5d = float(latest["price_chg"]) if pd.notna(latest["price_chg"]) else 0.0
     inst_net_val = int(latest["inst_cum"])
     north_net_val = int(latest["north_cum"])
     retail_net_val = int(latest["retail_cum"])
 
-    score_info = calculate_breakout_score(
+    gate_pass, reject_reasons = passes_hard_gate(
+        close_price=latest_close,
+        high_price=latest_high,
+        low_price=latest_low,
+        high20_prev=high20_prev,
+        vol_ratio=vol_ratio,
+        close_pos=close_pos,
+        avg_turnover_hkd=avg_turnover_5d,
+        is_high_risk=is_high_risk,
+        price_chg_5d=price_chg_5d,
+    )
+
+    score_info = calculate_breakout_score_v2(
         cr10_chg=cr10_chg,
         part_chg_pct=part_chg_pct,
         smart_ratio=smart_ratio_val,
@@ -626,18 +732,27 @@ def analyze_stock(
         vol_ratio=vol_ratio,
         close_pos=close_pos,
         is_high_risk=is_high_risk,
+        gate_pass=gate_pass,
     )
 
+    # 參考止損位（日低點保護與 1.5*ATR 較保守者）
+    stop_candidates = [latest_low * 0.995]
+    if atr14 > 0:
+        stop_candidates.append(latest_close - 1.5 * atr14)
+    stop_loss_price = max(stop_candidates)
+    stop_loss_pct = ((latest_close - stop_loss_price) / latest_close * 100.0) if latest_close > 0 else 0.0
+
     is_signal = bool(
-        (smart_ratio_val > 0.10)
+        gate_pass
+        and (smart_ratio_val > 0.10)
         and (retail_net_val < 0)
-        and (float(latest["price_chg"] or 0) < 0.08)
+        and (price_chg_5d < 0.08)
         and (not is_high_risk)
     )
 
-    # 一鍵篩選「跑贏2800+蓄勢」條件
     is_rs_setup = bool(
-        (mrs_now > 0)
+        gate_pass
+        and (mrs_now > 0)
         and is_stage2
         and (dist_52w_high >= -20.0)
         and (not is_high_risk)
@@ -649,7 +764,9 @@ def analyze_stock(
         "sector": meta["sector"],
         "latest_trade_date": latest["trade_date"],
         "close": latest_close,
-        "price_chg_pct": float(latest["price_chg"] * 100) if pd.notna(latest["price_chg"]) else 0.0,
+        "price_chg_pct": price_chg_5d * 100.0,
+        "stop_loss_price": stop_loss_price,
+        "stop_loss_pct": stop_loss_pct,
         "mrs": mrs_now,
         "excess_ret_63d": excess_ret_63d,
         "is_stage2": is_stage2,
@@ -663,6 +780,8 @@ def analyze_stock(
         "retail_net": retail_net_val,
         "vol_ratio": vol_ratio,
         "signal": is_signal,
+        "gate_pass": gate_pass,
+        "reject_reasons": reject_reasons,
         "total_score": score_info["total"],
         "grade": score_info["grade"],
         "score_ccass": score_info["score_ccass"],
@@ -677,403 +796,582 @@ def analyze_stock(
 
 
 # ==========================================
-# 6. 生成互動式 HTML 儀表板（含 RS 2800、Stage 2 與分級排雷）
+# 6. 生成互動式 HTML 儀表板
 # ==========================================
-def generate_html(results: list[dict], updated_at: str) -> None:
+def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    results_sorted = sorted(results, key=lambda x: (-x["total_score"], -x["mrs"]))
+
+    results_sorted = sorted(
+        results,
+        key=lambda x: (
+            1 if x.get("gate_pass", True) else 0,
+            float(x.get("total_score", 0.0)),
+            float(x.get("mrs", 0.0)),
+        ),
+        reverse=True,
+    )
 
     total_count = len(results_sorted)
-    rs_setup_count = sum(1 for r in results_sorted if r["is_rs_setup"])
-    resonance_count = sum(1 for r in results_sorted if r["is_resonance"])
-    high_score_count = sum(1 for r in results_sorted if r["total_score"] >= 65)
+    rs_setup_count = sum(1 for r in results_sorted if r.get("is_rs_setup"))
+    resonance_count = sum(1 for r in results_sorted if r.get("is_resonance"))
+    high_score_count = sum(1 for r in results_sorted if float(r.get("total_score", 0.0)) >= 65.0)
+    clean_count = sum(1 for r in results_sorted if (not r.get("is_suspicious")) and r.get("gate_pass", True))
 
-    rows_html = []
+    rows_html: list[str] = []
     for r in results_sorted:
-        chg_cls = "up" if r["price_chg_pct"] >= 0 else "down"
-        mrs_cls = "up" if r["mrs"] > 0 else "down"
-        ex_cls = "up" if r["excess_ret_63d"] >= 0 else "down"
-        smart_cls = "up" if r["smart_ratio_pct"] >= 0 else "down"
-        cr10_cls = "up" if r["cr10_chg_pct"] >= 0 else "down"
-        inst_cls = "up" if r["inst_net"] >= 0 else "down"
-        north_cls = "up" if r["north_net"] >= 0 else "down"
-        retail_cls = "up" if r["retail_net"] >= 0 else "down"
+        gate_ok = bool(r.get("gate_pass", True))
+        price_chg_pct = float(r.get("price_chg_pct", 0.0))
+        mrs_val = float(r.get("mrs", 0.0))
+        excess_ret_63d = float(r.get("excess_ret_63d", 0.0))
+        smart_ratio_pct = float(r.get("smart_ratio_pct", 0.0))
+        cr10_pct = float(r.get("cr10_pct", 0.0))
+        cr10_chg_pct = float(r.get("cr10_chg_pct", 0.0))
+        inst_net = int(r.get("inst_net", 0))
+        north_net = int(r.get("north_net", 0))
+        retail_net = int(r.get("retail_net", 0))
+        dist_52w_high = float(r.get("dist_52w_high", -99.0))
+        stop_loss_price = float(r.get("stop_loss_price", 0.0))
+        stop_loss_pct = float(r.get("stop_loss_pct", 0.0))
+        total_score = float(r.get("total_score", 0.0))
+        grade = str(r.get("grade", "C"))
 
-        row_cls = "row-resonance" if r["is_resonance"] else ""
-        pulse_html = '<span class="pulse-dot" title="跑贏2800 + 籌碼與多頭共振"></span>' if r["is_resonance"] else ""
-        grade_cls = f"grade-{r['grade']}"
+        chg_cls = "up" if price_chg_pct >= 0 else "down"
+        mrs_cls = "up" if mrs_val > 0 else "down"
+        ex_cls = "up" if excess_ret_63d >= 0 else "down"
+        smart_cls = "up" if smart_ratio_pct >= 0 else "down"
+        cr10_cls = "up" if cr10_chg_pct >= 0 else "down"
+        inst_cls = "up" if inst_net >= 0 else "down"
+        north_cls = "up" if north_net >= 0 else "down"
+        retail_cls = "up" if retail_net >= 0 else "down"
+        dist_cls = "up" if dist_52w_high >= -15.0 else "muted"
+        stop_cls = "down" if stop_loss_pct >= 8.0 else "muted"
+
+        is_res = bool(r.get("is_resonance"))
+        row_classes: list[str] = []
+        if is_res:
+            row_classes.append("row-resonance")
+        if not gate_ok:
+            row_classes.append("row-rejected")
+        row_cls_attr = f' class="{" ".join(row_classes)}"' if row_classes else ""
+
+        pulse_html = '<span class="pulse-dot" title="跑贏2800 + 籌碼與多頭共振"></span>' if is_res else ""
+        grade_cls = f"grade-{_html.escape(grade)}" if grade in {"S", "A", "B", "C", "REJECT"} else "grade-C"
 
         stage_html = (
             '<span class="tag-badge">S2多頭</span>'
-            if r["is_stage2"]
+            if r.get("is_stage2")
             else '<span class="sector-tag" style="margin-left:0;">非多頭</span>'
         )
-        dist_cls = "up" if r["dist_52w_high"] >= -15.0 else "muted"
 
-        tags_list = list(r["tags"])
-        if r["signal"] and "隱蔽吸籌" not in tags_list:
+        tags_list = list(r.get("tags") or [])
+        if r.get("signal") and "隱蔽吸籌" not in tags_list:
             tags_list.insert(0, "隱蔽吸籌")
 
-        warn_html = "".join(f'<span class="tag-warn">{w}</span>' for w in r["warn_tags"])
-        neutral_html = "".join(f'<span class="tag-neutral">{n}</span>' for n in r["neutral_tags"])
-        normal_html = "".join(f'<span class="tag-badge">{t}</span>' for t in tags_list)
-        tags_html = (warn_html + neutral_html + normal_html) or '<span class="muted">-</span>'
+        reject_reasons = r.get("reject_reasons") or []
+        reject_html = "".join(f'<span class="tag-warn">🚫 {_html.escape(str(x))}</span>' for x in reject_reasons)
+        warn_html = "".join(f'<span class="tag-warn">{_html.escape(str(w))}</span>' for w in (r.get("warn_tags") or []))
+        neutral_html = "".join(f'<span class="tag-neutral">{_html.escape(str(n))}</span>' for n in (r.get("neutral_tags") or []))
+        normal_html = "".join(f'<span class="tag-badge">{_html.escape(str(t))}</span>' for t in tags_list)
+        tags_html = (reject_html + warn_html + neutral_html + normal_html) or '<span class="muted">-</span>'
 
-        rs_attr = "1" if r["is_rs_setup"] else "0"
-        res_attr = "1" if r["is_resonance"] else "0"
-        high_attr = "1" if r["total_score"] >= 65 else "0"
-        sig_attr = "1" if r["signal"] else "0"
-        cr10_attr = "1" if r["cr10_chg_pct"] > 0 else "0"
-        clean_attr = "0" if r["is_suspicious"] else "1"
+        rs_attr = "1" if r.get("is_rs_setup") else "0"
+        res_attr = "1" if is_res else "0"
+        high_attr = "1" if total_score >= 65.0 else "0"
+        sig_attr = "1" if r.get("signal") else "0"
+        cr10_attr = "1" if cr10_chg_pct > 0 else "0"
+        clean_attr = "1" if ((not r.get("is_suspicious")) and gate_ok) else "0"
+
+        code_esc = _html.escape(str(r.get("stock_code", "")))
+        name_esc = _html.escape(str(r.get("name", "")))
+        sector_esc = _html.escape(str(r.get("sector", "")))
+        grade_esc = _html.escape(grade)
+        search_val = _html.escape(f"{code_esc} {name_esc} {sector_esc}".lower())
 
         rows_html.append(f"""
-        <tr class="{row_cls}" data-rssetup="{rs_attr}" data-resonance="{res_attr}" data-highscore="{high_attr}" data-signal="{sig_attr}" data-cr10="{cr10_attr}" data-clean="{clean_attr}" data-search="{r['stock_code']} {r['name']} {r['sector']}">
-            <td class="text-left">
-                {pulse_html}<strong>{r['stock_code']}.HK</strong> {r['name']}
-                <span class="sector-tag">{r['sector']}</span>
+        <tr{row_cls_attr} data-rssetup="{rs_attr}" data-resonance="{res_attr}" data-highscore="{high_attr}" data-signal="{sig_attr}" data-cr10="{cr10_attr}" data-clean="{clean_attr}" data-search="{search_val}">
+            <td class="text-left" data-sort-type="text" data-val="{_html.escape((code_esc + ' ' + name_esc).lower())}">
+                {pulse_html}<strong>{code_esc}.HK</strong> {name_esc}
+                <span class="sector-tag">{sector_esc}</span>
             </td>
-            <td data-val="{r['total_score']}">
-                <span class="score-pill {grade_cls}">{r['total_score']} 分 ({r['grade']})</span>
+            <td data-sort-type="num" data-val="{total_score:.4f}">
+                <span class="score-pill {grade_cls}">{total_score:.0f} 分 ({grade_esc})</span>
             </td>
-            <td data-val="{r['total_score']}">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">{r['score_ccass']} / {r['score_smart']} / {r['score_tech']}</span>
+            <td data-sort-type="num" data-val="{total_score:.4f}">
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">{r.get("score_ccass", 0)} / {r.get("score_smart", 0)} / {r.get("score_tech", 0)}</span>
             </td>
-            <td data-val="{r['close']:.4f}">{r['close']:.2f}</td>
-            <td class="{chg_cls}" data-val="{r['price_chg_pct']:.4f}">{r['price_chg_pct']:+.2f}%</td>
-            <td data-val="{r['mrs']:.4f}">
-                <span class="{mrs_cls}">{r['mrs']:+.2f}</span><br>
-                <span class="sub-score {ex_cls}">63日 {r['excess_ret_63d']:+.1f}%</span>
+            <td data-sort-type="num" data-val="{float(r.get('close', 0.0)):.4f}">{float(r.get("close", 0.0)):.2f}</td>
+            <td class="{chg_cls}" data-sort-type="num" data-val="{price_chg_pct:.4f}">{price_chg_pct:+.2f}%</td>
+            <td data-sort-type="num" data-val="{stop_loss_pct:.4f}">
+                <span>{stop_loss_price:.2f}</span><br>
+                <span class="sub-score {stop_cls}">-{stop_loss_pct:.1f}%</span>
             </td>
-            <td data-val="{r['dist_52w_high']:.4f}">
+            <td data-sort-type="num" data-val="{mrs_val:.4f}">
+                <span class="{mrs_cls}">{mrs_val:+.2f}</span><br>
+                <span class="sub-score {ex_cls}">63日 {excess_ret_63d:+.1f}%</span>
+            </td>
+            <td data-sort-type="num" data-val="{dist_52w_high:.4f}">
                 {stage_html}<br>
-                <span class="sub-score {dist_cls}">距高 {r['dist_52w_high']:.1f}%</span>
+                <span class="sub-score {dist_cls}">距高 {dist_52w_high:.1f}%</span>
             </td>
-            <td class="{smart_cls}" data-val="{r['smart_ratio_pct']:.4f}">{r['smart_ratio_pct']:+.2f}%</td>
-            <td data-val="{r['cr10_pct']:.4f}">{r['cr10_pct']:.2f}%</td>
-            <td class="{cr10_cls}" data-val="{r['cr10_chg_pct']:.4f}">{r['cr10_chg_pct']:+.2f}%</td>
-            <td class="{inst_cls}" data-val="{r['inst_net']}">{r['inst_net']:+,}</td>
-            <td class="{north_cls}" data-val="{r['north_net']}">{r['north_net']:+,}</td>
-            <td class="{retail_cls}" data-val="{r['retail_net']}">{r['retail_net']:+,}</td>
-            <td class="text-left">{tags_html}</td>
+            <td class="{smart_cls}" data-sort-type="num" data-val="{smart_ratio_pct:.4f}">{smart_ratio_pct:+.2f}%</td>
+            <td data-sort-type="num" data-val="{cr10_pct:.4f}">{cr10_pct:.2f}%</td>
+            <td class="{cr10_cls}" data-sort-type="num" data-val="{cr10_chg_pct:.4f}">{cr10_chg_pct:+.2f}%</td>
+            <td class="{inst_cls}" data-sort-type="num" data-val="{inst_net}">{inst_net:+,}</td>
+            <td class="{north_cls}" data-sort-type="num" data-val="{north_net}">{north_net:+,}</td>
+            <td class="{retail_cls}" data-sort-type="num" data-val="{retail_net}">{retail_net:+,}</td>
+            <td class="text-left" data-sort-type="text" data-val="{_html.escape(' '.join(tags_list + reject_reasons).lower())}">{tags_html}</td>
         </tr>
         """)
 
     table_body = (
         "".join(rows_html)
         if rows_html
-        else '<tr><td colspan="14" style="text-align:center; padding:24px;">暫無數據（請確認港交所盤後數據已更新或檢查執行日誌）。</td></tr>'
+        else '<tr><td colspan="15" style="text-align:center; padding:24px;">暫無數據（請確認港交所盤後數據已更新或檢查執行日誌）。</td></tr>'
     )
 
-    template = """<!DOCTYPE html>
+    updated_esc = _html.escape(updated_at)
+    counts_json = json.dumps({
+        "total": total_count,
+        "rs_setup": rs_setup_count,
+        "resonance": resonance_count,
+        "high_score": high_score_count,
+        "clean": clean_count,
+    })
+
+    html_doc = f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>港股通 CCASS 籌碼與突破綜合評分系統</title>
   <style>
-    :root {
+    :root {{
       --bg: #0d1117;
       --card: #161b22;
+      --card-hover: #1c222b;
       --border: #30363d;
       --text: #e6edf3;
       --muted: #8b949e;
       --up: #3fb950;
       --down: #f85149;
       --gold: #d29922;
-    }
-    body {
+      --accent: #58a6ff;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
-      background: var(--bg); color: var(--text); margin: 0; padding: 20px;
-    }
-    .container { max-width: 1560px; margin: 0 auto; }
-    h1 { margin: 0 0 6px 0; font-size: 1.55rem; }
-    .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px; margin-bottom: 18px;
-    }
-    .kpi-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 8px; padding: 14px 16px;
-    }
-    .kpi-label { color: var(--muted); font-size: 0.82rem; margin-bottom: 4px; }
-    .kpi-val { font-size: 1.4rem; font-weight: 700; }
-    .controls {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.45;
+    }}
+    .container {{ max-width: 1680px; margin: 0 auto; }}
+    .header {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 16px;
+    }}
+    h1 {{ margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.2px; }}
+    .meta {{ color: var(--muted); font-size: 0.86rem; }}
+
+    .kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }}
+    .kpi-card {{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+    }}
+    .kpi-label {{ color: var(--muted); font-size: 0.82rem; margin-bottom: 4px; }}
+    .kpi-val {{ font-size: 1.38rem; font-weight: 700; }}
+    .kpi-sub {{ color: var(--muted); font-size: 0.76rem; margin-top: 2px; }}
+
+    .controls {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
       margin-bottom: 14px;
-    }
-    .btn {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 0.86rem;
-    }
-    .btn.active { border-color: var(--up); color: var(--up); background: rgba(63, 185, 80, 0.12); font-weight: 600; }
-    .search-box {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 6px; font-size: 0.86rem; margin-left: auto; min-width: 210px;
-    }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; background: var(--card); white-space: nowrap; }
-    th, td { padding: 10px 11px; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    th.text-left, td.text-left { text-align: left; }
-    th {
-      background: #21262d; color: var(--muted); font-weight: 600;
-      cursor: pointer; user-select: none;
-    }
-    th:hover { color: var(--text); }
-    tr:hover { background: #1f242c; }
-    
-    tr.row-resonance {
-      background: rgba(63, 185, 80, 0.12) !important;
-      border-left: 4px solid var(--up);
-    }
-    .pulse-dot {
-      display: inline-block; width: 8px; height: 8px; background: var(--up);
-      border-radius: 50%; margin-right: 6px; animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.7); }
-      70% { box-shadow: 0 0 0 6px rgba(63, 185, 80, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0); }
-    }
+    }}
+    .btn {{
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }}
+    .btn:hover {{ background: var(--card-hover); border-color: #484f58; }}
+    .btn.active {{
+      border-color: var(--up);
+      color: var(--up);
+      background: rgba(63, 185, 80, 0.12);
+      font-weight: 600;
+    }}
+    .search-box {{
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-left: auto;
+      min-width: 220px;
+    }}
+    .search-box:focus {{ outline: none; border-color: var(--accent); }}
+    .visible-stat {{ color: var(--muted); font-size: 0.82rem; }}
 
-    .up { color: var(--up); font-weight: 600; }
-    .down { color: var(--down); font-weight: 600; }
-    .muted { color: var(--muted); }
-    .sub-score { font-size: 0.78rem; color: var(--muted); }
-    
-    .score-pill { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; }
-    .grade-S { background: var(--up); color: #052e16; }
-    .grade-A { background: var(--gold); color: #271700; }
-    .grade-B { background: #30363d; color: #e6edf3; }
-    .grade-C { background: #21262d; color: #8b949e; }
+    .table-wrap {{
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+    }}
+    table {{
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      font-size: 0.86rem;
+    }}
+    th, td {{
+      padding: 9px 11px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }}
+    th.text-left, td.text-left {{ text-align: left; }}
+    th {{
+      background: #12161c;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }}
+    th:hover {{ color: var(--text); background: #1a2029; }}
+    th .sort-ind {{ margin-left: 4px; font-size: 0.72rem; opacity: 0.65; }}
+    th.sort-asc .sort-ind::after {{ content: "▲"; color: var(--up); opacity: 1; }}
+    th.sort-desc .sort-ind::after {{ content: "▼"; color: var(--up); opacity: 1; }}
+    th:not(.sort-asc):not(.sort-desc) .sort-ind::after {{ content: "⇅"; }}
 
-    .sector-tag {
-      display: inline-block; margin-left: 6px; padding: 2px 6px;
-      font-size: 0.74rem; border-radius: 4px; background: #21262d; color: var(--muted);
-    }
-    .tag-badge {
-      display: inline-block; padding: 2px 7px; margin-right: 4px;
-      border-radius: 4px; font-size: 0.75rem; background: rgba(63, 185, 80, 0.14);
-      color: var(--up); border: 1px solid rgba(63, 185, 80, 0.35);
-    }
-    .tag-neutral {
-      display: inline-block; padding: 2px 7px; margin-right: 4px;
-      border-radius: 4px; font-size: 0.75rem; background: rgba(210, 153, 34, 0.15);
-      color: #e3b341; border: 1px solid rgba(210, 153, 34, 0.45);
-    }
-    .tag-warn {
-      display: inline-block; padding: 2px 7px; margin-right: 4px;
-      border-radius: 4px; font-size: 0.75rem; background: rgba(248, 81, 73, 0.16);
-      color: #ff7b72; border: 1px solid rgba(248, 81, 73, 0.45); font-weight: 600;
-    }
+    tbody tr:hover {{ background: var(--card-hover); }}
+    tbody tr.row-resonance {{ background: rgba(63, 185, 80, 0.06); }}
+    tbody tr.row-rejected {{ opacity: 0.56; }}
+
+    .up {{ color: var(--up); font-weight: 600; }}
+    .down {{ color: var(--down); font-weight: 600; }}
+    .muted {{ color: var(--muted); }}
+    .sub-score {{ font-size: 0.76rem; color: var(--muted); }}
+
+    .sector-tag {{
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(139, 148, 158, 0.14);
+      border-radius: 4px;
+    }}
+    .score-pill {{
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }}
+    .grade-S {{ color: #ffd700; background: rgba(210, 153, 34, 0.18); border-color: rgba(210, 153, 34, 0.45); }}
+    .grade-A {{ color: var(--up); background: rgba(63, 185, 80, 0.15); border-color: rgba(63, 185, 80, 0.35); }}
+    .grade-B {{ color: var(--accent); background: rgba(88, 166, 255, 0.14); border-color: rgba(88, 166, 255, 0.3); }}
+    .grade-C {{ color: var(--muted); background: rgba(139, 148, 158, 0.12); border-color: var(--border); }}
+    .grade-REJECT {{ color: var(--down); background: rgba(248, 81, 73, 0.14); border-color: rgba(248, 81, 73, 0.35); }}
+
+    .tag-badge, .tag-warn, .tag-neutral {{
+      display: inline-block;
+      margin: 1px 4px 1px 0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.73rem;
+    }}
+    .tag-badge {{
+      color: var(--text);
+      background: rgba(88, 166, 255, 0.12);
+      border: 1px solid rgba(88, 166, 255, 0.25);
+    }}
+    .tag-warn {{
+      color: var(--down);
+      background: rgba(248, 81, 73, 0.14);
+      border: 1px solid rgba(248, 81, 73, 0.35);
+      font-weight: 600;
+    }}
+    .tag-neutral {{
+      color: var(--gold);
+      background: rgba(210, 153, 34, 0.14);
+      border: 1px solid rgba(210, 153, 34, 0.32);
+    }}
+
+    .pulse-dot {{
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--up);
+      margin-right: 6px;
+      box-shadow: 0 0 8px var(--up);
+      vertical-align: middle;
+    }}
   </style>
 </head>
 <body>
   <div class="container">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-      <h1 style="margin:0;">港股通 CCASS 籌碼集中與動量突破評分儀表板</h1>
-      <a href="./backtest.html" style="background:#161b22; color:#3fb950; border:1px solid #3fb950; padding:7px 14px; border-radius:6px; text-decoration:none; font-size:0.86rem; font-weight:600;">📊 查看歷史回測勝率</a>
+    <div class="header">
+      <h1>港股通 CCASS 籌碼與突破綜合評分系統</h1>
+      <div class="meta">最後更新：{updated_esc} ｜ 漲跌與淨流入：綠升紅跌（CCASS 已做 T+2 交易日對齊）</div>
     </div>
-    <div class="meta">最後更新：__UPDATED_AT__ HKT ｜ 滾動窗口：__WINDOW__ 個交易日（已整合 2800.HK 相對強度、Stage 2 趨勢與分級射倉排雷）</div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">監控標的總數</div>
-        <div class="kpi-val">__TOTAL_COUNT__ 隻</div>
+        <div class="kpi-label">掃描總數</div>
+        <div class="kpi-val">{total_count}</div>
+        <div class="kpi-sub">無異常/過門檻：{clean_count} 檔</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">🚀 跑贏 2800 + 多頭蓄勢</div>
-        <div class="kpi-val up">__RS_SETUP_COUNT__ 隻</div>
+        <div class="kpi-label">跑贏 2800 + 多頭蓄勢</div>
+        <div class="kpi-val up">{rs_setup_count}</div>
+        <div class="kpi-sub">MRS &gt; 0 且 Stage 2</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">🔥 籌碼 + 突破共振</div>
-        <div class="kpi-val up">__RESONANCE_COUNT__ 隻</div>
+        <div class="kpi-label">多維共振標的</div>
+        <div class="kpi-val up">{resonance_count}</div>
+        <div class="kpi-sub">高分 + 跑贏2800 + 多頭</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">⭐ 高分重點關注 (≥65分)</div>
-        <div class="kpi-val up">__HIGH_SCORE_COUNT__ 隻</div>
+        <div class="kpi-label">綜合評分 ≥ 65 分</div>
+        <div class="kpi-val">{high_score_count}</div>
+        <div class="kpi-sub">A 級 / S 級候選池</div>
       </div>
     </div>
 
     <div class="controls">
-      <button class="btn active" onclick="filterRows('all', this)">全部標的</button>
-      <button class="btn" onclick="filterRows('rssetup', this)">🚀 跑贏2800+蓄勢</button>
-      <button class="btn" onclick="filterRows('resonance', this)">🔥 籌碼+突破共振</button>
-      <button class="btn" onclick="filterRows('highscore', this)">⭐ S/A級高分 (≥65分)</button>
-      <button class="btn" onclick="filterRows('signal', this)">隱蔽吸籌</button>
-      <button class="btn" onclick="filterRows('cr10', this)">CR10 上升</button>
-      <button class="btn" onclick="filterRows('clean', this)">🛡️ 排除高危射倉</button>
-      <input type="text" class="search-box" id="searchInput" placeholder="搜尋代號、名稱或板塊..." onkeyup="applySearch()" />
+      <button type="button" class="btn active" data-filter="all">全部顯示</button>
+      <button type="button" class="btn" data-filter="clean">無異常/過門檻</button>
+      <button type="button" class="btn" data-filter="resonance">共振標的</button>
+      <button type="button" class="btn" data-filter="rssetup">跑贏2800+蓄勢</button>
+      <button type="button" class="btn" data-filter="highscore">≥ 65 分</button>
+      <button type="button" class="btn" data-filter="signal">隱蔽吸籌</button>
+      <button type="button" class="btn" data-filter="cr10">CR10 增持</button>
+      <span id="visibleCount" class="visible-stat"></span>
+      <input id="searchInput" type="search" class="search-box" placeholder="搜尋代號、名稱或板塊..." />
     </div>
 
     <div class="table-wrap">
-      <table id="ccassTable">
+      <table id="scannerTable">
         <thead>
           <tr>
-            <th class="text-left" onclick="sortTable(0, false)">股票 / 板塊 ⇅</th>
-            <th onclick="sortTable(1, true)">綜合評分 ⇅</th>
-            <th onclick="sortTable(2, true)">分項 (籌碼/主力/技術RS) ⇅</th>
-            <th onclick="sortTable(3, true)">最新收市 ⇅</th>
-            <th onclick="sortTable(4, true)">__WINDOW__日漲跌 ⇅</th>
-            <th onclick="sortTable(5, true)">RS vs 2800 ⇅</th>
-            <th onclick="sortTable(6, true)">趨勢 / 距52週高 ⇅</th>
-            <th onclick="sortTable(7, true)">主力淨買/成交 ⇅</th>
-            <th onclick="sortTable(8, true)">CR10 集中度 ⇅</th>
-            <th onclick="sortTable(9, true)">CR10 __WINDOW__日變化 ⇅</th>
-            <th onclick="sortTable(10, true)">外資淨變動(股) ⇅</th>
-            <th onclick="sortTable(11, true)">北水淨變動(股) ⇅</th>
-            <th onclick="sortTable(12, true)">散戶淨變動(股) ⇅</th>
-            <th class="text-left">異動訊號標籤</th>
+            <th class="text-left" data-col="0">標的<span class="sort-ind"></span></th>
+            <th data-col="1">總分<span class="sort-ind"></span></th>
+            <th data-col="2">籌/主/技<span class="sort-ind"></span></th>
+            <th data-col="3">現價<span class="sort-ind"></span></th>
+            <th data-col="4">5日漲跌<span class="sort-ind"></span></th>
+            <th data-col="5">參考止損<span class="sort-ind"></span></th>
+            <th data-col="6">MRS / 63日<span class="sort-ind"></span></th>
+            <th data-col="7">趨勢 / 距高<span class="sort-ind"></span></th>
+            <th data-col="8">主力佔比<span class="sort-ind"></span></th>
+            <th data-col="9">CR10<span class="sort-ind"></span></th>
+            <th data-col="10">CR10變動<span class="sort-ind"></span></th>
+            <th data-col="11">機構淨變<span class="sort-ind"></span></th>
+            <th data-col="12">北水淨變<span class="sort-ind"></span></th>
+            <th data-col="13">散戶淨變<span class="sort-ind"></span></th>
+            <th class="text-left" data-col="14">訊號與排雷標籤<span class="sort-ind"></span></th>
           </tr>
         </thead>
         <tbody>
-          __TABLE_BODY__
+          {table_body}
         </tbody>
       </table>
     </div>
   </div>
 
   <script>
-    let currentFilter = 'all';
+    (function () {{
+      const buttons = Array.from(document.querySelectorAll(".controls .btn[data-filter]"));
+      const searchInput = document.getElementById("searchInput");
+      const tbody = document.querySelector("#scannerTable tbody");
+      const headers = Array.from(document.querySelectorAll("#scannerTable thead th"));
+      const visibleCountEl = document.getElementById("visibleCount");
 
-    function filterRows(mode, btn) {
-      currentFilter = mode;
-      document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      applySearch();
-    }
+      let activeFilter = "all";
+      let sortCol = 1;
+      let sortAsc = false;
 
-    function applySearch() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      const rows = document.querySelectorAll('#ccassTable tbody tr');
-      rows.forEach(tr => {
-        if (!tr.dataset.search) return;
-        const matchMode =
-          currentFilter === 'all' ||
-          (currentFilter === 'rssetup' && tr.dataset.rssetup === '1') ||
-          (currentFilter === 'resonance' && tr.dataset.resonance === '1') ||
-          (currentFilter === 'highscore' && tr.dataset.highscore === '1') ||
-          (currentFilter === 'signal' && tr.dataset.signal === '1') ||
-          (currentFilter === 'cr10' && tr.dataset.cr10 === '1') ||
-          (currentFilter === 'clean' && tr.dataset.clean === '1');
-        const matchText = tr.dataset.search.toLowerCase().includes(q);
-        tr.style.display = (matchMode && matchText) ? '' : 'none';
-      });
-    }
+      function applyFilterAndSearch() {{
+        const q = (searchInput.value || "").trim().toLowerCase();
+        const rows = Array.from(tbody.querySelectorAll("tr"));
+        let shown = 0;
 
-    let sortDir = {};
-    function sortTable(colIdx, isNumeric) {
-      const tbody = document.querySelector('#ccassTable tbody');
-      const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.dataset.search);
-      const asc = !sortDir[colIdx];
-      sortDir[colIdx] = asc;
+        rows.forEach((tr) => {{
+          const searchText = tr.dataset.search || "";
+          const matchSearch = !q || searchText.includes(q);
 
-      rows.sort((a, b) => {
-        const cellA = a.children[colIdx];
-        const cellB = b.children[colIdx];
-        if (isNumeric) {
-          const vA = parseFloat(cellA.dataset.val || '0');
-          const vB = parseFloat(cellB.dataset.val || '0');
-          return asc ? vA - vB : vB - vA;
-        }
-        return asc
-          ? cellA.innerText.localeCompare(cellB.innerText)
-          : cellB.innerText.localeCompare(cellA.innerText);
-      });
-      rows.forEach(r => tbody.appendChild(r));
-    }
+          let matchFilter = true;
+          if (activeFilter === "clean") matchFilter = tr.dataset.clean === "1";
+          else if (activeFilter === "resonance") matchFilter = tr.dataset.resonance === "1";
+          else if (activeFilter === "rssetup") matchFilter = tr.dataset.rssetup === "1";
+          else if (activeFilter === "highscore") matchFilter = tr.dataset.highscore === "1";
+          else if (activeFilter === "signal") matchFilter = tr.dataset.signal === "1";
+          else if (activeFilter === "cr10") matchFilter = tr.dataset.cr10 === "1";
+
+          const visible = matchSearch && matchFilter;
+          tr.style.display = visible ? "" : "none";
+          if (visible) shown += 1;
+        }});
+
+        visibleCountEl.textContent = `顯示 ${{shown}} / ${{rows.length}} 檔`;
+      }}
+
+      function sortByColumn(colIndex, forceAsc) {{
+        const rows = Array.from(tbody.querySelectorAll("tr"));
+        if (rows.length <= 1) return;
+
+        if (typeof forceAsc === "boolean") {{
+          sortAsc = forceAsc;
+        }} else if (sortCol === colIndex) {{
+          sortAsc = !sortAsc;
+        }} else {{
+          sortCol = colIndex;
+          sortAsc = colIndex === 0 || colIndex === 14;
+        }}
+
+        headers.forEach((th) => {{
+          th.classList.remove("sort-asc", "sort-desc");
+          if (Number(th.dataset.col) === sortCol) {{
+            th.classList.add(sortAsc ? "sort-asc" : "sort-desc");
+          }}
+        }});
+
+        rows.sort((a, b) => {{
+          const cellA = a.children[sortCol];
+          const cellB = b.children[sortCol];
+          const sortType = (cellA && cellA.dataset.sortType) || "num";
+          const valA = (cellA && cellA.dataset.val) || "";
+          const valB = (cellB && cellB.dataset.val) || "";
+
+          let cmp = 0;
+          if (sortType === "text") {{
+            cmp = valA.localeCompare(valB, "zh-Hant");
+          }} else {{
+            const numA = parseFloat(valA);
+            const numB = parseFloat(valB);
+            const safeA = Number.isNaN(numA) ? -Infinity : numA;
+            const safeB = Number.isNaN(numB) ? -Infinity : numB;
+            cmp = safeA - safeB;
+          }}
+          return sortAsc ? cmp : -cmp;
+        }});
+
+        rows.forEach((tr) => tbody.appendChild(tr));
+        applyFilterAndSearch();
+      }}
+
+      buttons.forEach((btn) => {{
+        btn.addEventListener("click", () => {{
+          buttons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeFilter = btn.dataset.filter || "all";
+          applyFilterAndSearch();
+        }});
+      }});
+
+      searchInput.addEventListener("input", applyFilterAndSearch);
+
+      headers.forEach((th) => {{
+        th.addEventListener("click", () => {{
+          const idx = Number(th.dataset.col);
+          sortByColumn(idx);
+        }});
+      }});
+
+      sortByColumn(1, false);
+    }})();
   </script>
 </body>
 </html>
 """
 
-    html = (
-        template.replace("__UPDATED_AT__", updated_at)
-        .replace("__WINDOW__", str(LOOKBACK_WINDOW))
-        .replace("__TOTAL_COUNT__", str(total_count))
-        .replace("__RS_SETUP_COUNT__", str(rs_setup_count))
-        .replace("__RESONANCE_COUNT__", str(resonance_count))
-        .replace("__HIGH_SCORE_COUNT__", str(high_score_count))
-        .replace("__TABLE_BODY__", table_body)
-    )
-    OUTPUT_HTML.write_text(html, encoding="utf-8")
-    print(f"[INFO] Report written to {OUTPUT_HTML}", flush=True)
+    OUTPUT_HTML.write_text(html_doc, encoding="utf-8")
+    print(f"[INFO] 儀表板已生成：{OUTPUT_HTML}（共 {total_count} 檔，統計基準：{counts_json}）", flush=True)
 
 
 # ==========================================
-# 7. 主執行流程（增量快取 + 限流熔斷保護）
+# 7. 主執行流程
 # ==========================================
 def main() -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-    if HISTORY_FILE.exists():
-        history_df = pd.read_csv(HISTORY_FILE, dtype={"stock_code": str, "broker_id": str})
-    else:
-        history_df = pd.DataFrame(columns=["stock_code", "ccass_date", "broker_id", "shares"])
-
-    active_watchlist = get_hkex_ggt_watchlist(WATCHLIST, max_extra_stocks=MAX_EXTRA_GGT_STOCKS)
-
-    print("[INFO] 抓取 2800.HK 基準數據...", flush=True)
+    universe = get_hkex_ggt_watchlist(WATCHLIST, MAX_EXTRA_GGT_STOCKS)
     bench_df = fetch_benchmark_2800(days=380)
+    history_df = load_ccass_history()
 
-    session = requests.Session()
-    results = []
-    new_frames = []
-    consecutive_failures = 0
-    blocked = False
+    if bench_df.empty:
+        print("[WARN] 2800.HK 基準資料為空，MRS 將以 0.0 計算。", flush=True)
 
-    for code, meta in active_watchlist.items():
-        print(f"[INFO] Processing {code}.HK ({meta['name']}) ...", flush=True)
-        price_df = fetch_price_history(code, bench_df, days=380)
-        if price_df.empty:
-            print(f"[WARN] No price data for {code}.HK, skipping.", flush=True)
-            continue
+    candidate_dates = [
+        (datetime.now(HKT_TZ) - timedelta(days=offset)).strftime("%Y/%m/%d")
+        for offset in range(14)
+    ]
 
-        recent_dates = price_df["trade_date"].tail(BOOTSTRAP_DAYS).tolist()
-        existing_dates = set(
-            history_df.loc[history_df["stock_code"] == code, "ccass_date"].unique()
-        )
-        missing_dates = [d for d in recent_dates if d not in existing_dates]
+    new_frames: list[pd.DataFrame] = []
+    results: list[dict[str, Any]] = []
 
-        if not blocked:
-            for d in missing_dates:
-                ccass_day, ok = fetch_ccass_day(session, code, d.replace("-", "/"))
-                print(f"  -> {code}.HK ({d}): {len(ccass_day)} rows", flush=True)
-                if ok:
-                    consecutive_failures = 0
-                    if not ccass_day.empty:
-                        new_frames.append(ccass_day)
-                else:
-                    consecutive_failures += 1
-                    if consecutive_failures >= 5:
-                        print("[ERROR] HKEXnews timed out 5 times in a row. Saving partial cache and stopping.", flush=True)
-                        blocked = True
-                        break
-                time.sleep(random.uniform(0.9, 1.8))
+    with requests.Session() as session:
+        for stock_code, meta in universe.items():
+            price_df = fetch_price_history(stock_code, bench_df=bench_df, days=380)
+            if price_df.empty:
+                continue
 
-        stock_ccass = history_df[history_df["stock_code"] == code]
-        if new_frames:
-            combined_new = pd.concat(new_frames, ignore_index=True)
-            stock_new = combined_new[combined_new["stock_code"] == code]
-            stock_ccass = pd.concat([stock_ccass, stock_new], ignore_index=True).drop_duplicates(
-                subset=["stock_code", "ccass_date", "broker_id"]
+            stock_hist = history_df[history_df["stock_code"] == stock_code].copy()
+            existing_days = set(stock_hist["ccass_date"].unique()) if not stock_hist.empty else set()
+            target_fetch_count = BOOTSTRAP_DAYS if len(existing_days) < LOOKBACK_WINDOW else 3
+
+            fetched_for_stock = 0
+            for d_str in candidate_dates:
+                norm_d = d_str.replace("/", "-")
+                if norm_d in existing_days:
+                    continue
+                df_day, ok = fetch_ccass_day(session, stock_code, d_str)
+                if ok and not df_day.empty:
+                    new_frames.append(df_day)
+                    fetched_for_stock += 1
+                time.sleep(random.uniform(0.35, 0.85))
+                if fetched_for_stock >= target_fetch_count:
+                    break
+
+            combined_ccass = (
+                pd.concat([stock_hist] + [f for f in new_frames if not f.empty and (f["stock_code"] == stock_code).all()], ignore_index=True)
+                if new_frames
+                else stock_hist
             )
+            if not combined_ccass.empty:
+                combined_ccass = combined_ccass.drop_duplicates(subset=["stock_code", "ccass_date", "broker_id"], keep="last")
 
-        res = analyze_stock(code, meta, price_df, stock_ccass, window=LOOKBACK_WINDOW)
-        if res:
-            results.append(res)
+            analysis = analyze_stock(stock_code, meta, price_df, combined_ccass, window=LOOKBACK_WINDOW)
+            if analysis is not None:
+                results.append(analysis)
 
     if new_frames:
-        history_df = pd.concat([history_df] + new_frames, ignore_index=True).drop_duplicates(
-            subset=["stock_code", "ccass_date", "broker_id"]
-        )
-        cutoff = (datetime.now() - timedelta(days=45)).strftime("%Y-%m-%d")
-        history_df = history_df[history_df["ccass_date"] >= cutoff]
-        history_df.to_csv(HISTORY_FILE, index=False)
-        print(f"[INFO] Saved updated CCASS cache to {HISTORY_FILE}", flush=True)
+        all_history = pd.concat([history_df] + new_frames, ignore_index=True)
+        save_ccass_history(all_history)
 
-    hkt = timezone(timedelta(hours=8))
-    updated_at = datetime.now(hkt).strftime("%Y-%m-%d %H:%M")
+    updated_at = datetime.now(HKT_TZ).strftime("%Y-%m-%d %H:%M:%S HKT")
     generate_html(results, updated_at)
 
 
