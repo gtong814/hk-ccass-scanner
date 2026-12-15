@@ -290,7 +290,6 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, d
     if df.empty:
         return df
 
-    # 合併 2800.HK 計算 Mansfield RS
     if bench_df is not None and not bench_df.empty:
         df = df.merge(bench_df, on="trade_date", how="left")
         df["bench_close"] = df["bench_close"].ffill()
@@ -301,13 +300,11 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, d
         df["bench_close"] = float("nan")
         df["mrs"] = 0.0
 
-    # Stage 2 均線趨勢 (50MA / 200MA) 與 52 週高位距離
     df["ma50"] = df["close"].rolling(50).mean()
     df["ma200"] = df["close"].rolling(200, min_periods=120).mean()
     df["high_52w"] = df["high"].rolling(250, min_periods=60).max()
     df["dist_52w_high"] = ((df["close"] / df["high_52w"]) - 1.0) * 100.0
 
-    # VCP 波幅 (ATR) 與縮量蓄勢
     prev_close = df["close"].shift(1)
     tr = pd.concat(
         [
@@ -329,7 +326,6 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, d
     df["vol_ratio"] = (df["volume"] / df["vol_ma20"]).fillna(1.0)
     df["vol_dry_ratio"] = (df["vol_ma5"] / df["vol_ma20"]).fillna(1.0)
 
-    # 成交額（HKD 近似）與近 5 日均額
     df["turnover_hkd"] = df["close"] * df["volume"]
     df["avg_turnover_5d"] = df["turnover_hkd"].rolling(5, min_periods=1).mean()
 
@@ -407,7 +403,6 @@ def calculate_breakout_score_v2(
 
     tags: list[str] = []
 
-    # 1. 籌碼集中度與資金配合 (滿分 25 分)
     score_cr10 = min(14, max(0, round((cr10_chg / 0.8) * 14)))
     if cr10_chg >= 1.0:
         tags.append(f"CR10急升+{cr10_chg:.1f}%")
@@ -427,7 +422,6 @@ def calculate_breakout_score_v2(
 
     score_ccass = min(25, score_cr10 + score_retail + score_north_bonus)
 
-    # 2. 淨化主力資金流向 (滿分 25 分)
     score_smart = min(25, max(0, round((smart_ratio / 0.10) * 25)))
     if smart_ratio >= 0.12:
         tags.append(f"主力吸籌{smart_ratio*100:.0f}%")
@@ -438,7 +432,6 @@ def calculate_breakout_score_v2(
         score_smart = max(0, score_smart - 20)
         tags.append("⚠️異常降權")
 
-    # 3. 相對強度 RS vs 2800.HK (滿分 25 分)
     score_rs = 0
     if mrs > 0:
         score_rs += 10
@@ -450,7 +443,6 @@ def calculate_breakout_score_v2(
     elif excess_ret_63d > 0:
         score_rs += 5
 
-    # 4. 趨勢與蓄勢／有效突破 (滿分 25 分)
     score_trend = 0
     if is_stage2:
         score_trend += 10
@@ -735,7 +727,6 @@ def analyze_stock(
         gate_pass=gate_pass,
     )
 
-    # 參考止損位（日低點保護與 1.5*ATR 較保守者）
     stop_candidates = [latest_low * 0.995]
     if atr14 > 0:
         stop_candidates.append(latest_close - 1.5 * atr14)
@@ -814,8 +805,22 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
     total_count = len(results_sorted)
     rs_setup_count = sum(1 for r in results_sorted if r.get("is_rs_setup"))
     resonance_count = sum(1 for r in results_sorted if r.get("is_resonance"))
-    high_score_count = sum(1 for r in results_sorted if float(r.get("total_score", 0.0)) >= 65.0)
-    clean_count = sum(1 for r in results_sorted if (not r.get("is_suspicious")) and r.get("gate_pass", True))
+    sa_count = sum(
+        1
+        for r in results_sorted
+        if (str(r.get("grade", "")) in {"S", "A"} and bool(r.get("gate_pass", True)))
+    )
+    warn_count = sum(
+        1
+        for r in results_sorted
+        if bool(
+            (r.get("reject_reasons") or [])
+            or (r.get("warn_tags") or [])
+            or r.get("is_suspicious")
+            or (not r.get("gate_pass", True))
+        )
+    )
+    clean_count = total_count - warn_count
 
     rows_html: list[str] = []
     for r in results_sorted:
@@ -847,6 +852,11 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         stop_cls = "down" if stop_loss_pct >= 8.0 else "muted"
 
         is_res = bool(r.get("is_resonance"))
+        reject_reasons = r.get("reject_reasons") or []
+        warn_tags = r.get("warn_tags") or []
+        neutral_tags = r.get("neutral_tags") or []
+        has_warn = bool(reject_reasons or warn_tags or r.get("is_suspicious") or (not gate_ok))
+
         row_classes: list[str] = []
         if is_res:
             row_classes.append("row-resonance")
@@ -867,19 +877,19 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         if r.get("signal") and "隱蔽吸籌" not in tags_list:
             tags_list.insert(0, "隱蔽吸籌")
 
-        reject_reasons = r.get("reject_reasons") or []
         reject_html = "".join(f'<span class="tag-warn">🚫 {_html.escape(str(x))}</span>' for x in reject_reasons)
-        warn_html = "".join(f'<span class="tag-warn">{_html.escape(str(w))}</span>' for w in (r.get("warn_tags") or []))
-        neutral_html = "".join(f'<span class="tag-neutral">{_html.escape(str(n))}</span>' for n in (r.get("neutral_tags") or []))
+        warn_html = "".join(f'<span class="tag-warn">{_html.escape(str(w))}</span>' for w in warn_tags)
+        neutral_html = "".join(f'<span class="tag-neutral">{_html.escape(str(n))}</span>' for n in neutral_tags)
         normal_html = "".join(f'<span class="tag-badge">{_html.escape(str(t))}</span>' for t in tags_list)
         tags_html = (reject_html + warn_html + neutral_html + normal_html) or '<span class="muted">-</span>'
 
         rs_attr = "1" if r.get("is_rs_setup") else "0"
         res_attr = "1" if is_res else "0"
-        high_attr = "1" if total_score >= 65.0 else "0"
+        sa_attr = "1" if (grade in {"S", "A"} and gate_ok) else "0"
+        warn_attr = "1" if has_warn else "0"
         sig_attr = "1" if r.get("signal") else "0"
         cr10_attr = "1" if cr10_chg_pct > 0 else "0"
-        clean_attr = "1" if ((not r.get("is_suspicious")) and gate_ok) else "0"
+        clean_attr = "1" if not has_warn else "0"
 
         code_esc = _html.escape(str(r.get("stock_code", "")))
         name_esc = _html.escape(str(r.get("name", "")))
@@ -888,7 +898,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         search_val = _html.escape(f"{code_esc} {name_esc} {sector_esc}".lower())
 
         rows_html.append(f"""
-        <tr{row_cls_attr} data-rssetup="{rs_attr}" data-resonance="{res_attr}" data-highscore="{high_attr}" data-signal="{sig_attr}" data-cr10="{cr10_attr}" data-clean="{clean_attr}" data-search="{search_val}">
+        <tr{row_cls_attr} data-rssetup="{rs_attr}" data-resonance="{res_attr}" data-sa="{sa_attr}" data-warn="{warn_attr}" data-signal="{sig_attr}" data-cr10="{cr10_attr}" data-clean="{clean_attr}" data-search="{search_val}">
             <td class="text-left" data-sort-type="text" data-val="{_html.escape((code_esc + ' ' + name_esc).lower())}">
                 {pulse_html}<strong>{code_esc}.HK</strong> {name_esc}
                 <span class="sector-tag">{sector_esc}</span>
@@ -919,7 +929,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
             <td class="{inst_cls}" data-sort-type="num" data-val="{inst_net}">{inst_net:+,}</td>
             <td class="{north_cls}" data-sort-type="num" data-val="{north_net}">{north_net:+,}</td>
             <td class="{retail_cls}" data-sort-type="num" data-val="{retail_net}">{retail_net:+,}</td>
-            <td class="text-left" data-sort-type="text" data-val="{_html.escape(' '.join(tags_list + reject_reasons).lower())}">{tags_html}</td>
+            <td class="text-left" data-sort-type="text" data-val="{_html.escape(' '.join(tags_list + reject_reasons + warn_tags).lower())}">{tags_html}</td>
         </tr>
         """)
 
@@ -934,7 +944,8 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         "total": total_count,
         "rs_setup": rs_setup_count,
         "resonance": resonance_count,
-        "high_score": high_score_count,
+        "sa": sa_count,
+        "warn": warn_count,
         "clean": clean_count,
     })
 
@@ -980,7 +991,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
 
     .kpi-grid {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }}
@@ -1016,6 +1027,12 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
       border-color: var(--up);
       color: var(--up);
       background: rgba(63, 185, 80, 0.12);
+      font-weight: 600;
+    }}
+    .btn.btn-warn.active {{
+      border-color: var(--down);
+      color: var(--down);
+      background: rgba(248, 81, 73, 0.14);
       font-weight: 600;
     }}
     .search-box {{
@@ -1147,9 +1164,9 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         <div class="kpi-sub">無異常/過門檻：{clean_count} 檔</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">跑贏 2800 + 多頭蓄勢</div>
-        <div class="kpi-val up">{rs_setup_count}</div>
-        <div class="kpi-sub">MRS &gt; 0 且 Stage 2</div>
+        <div class="kpi-label">S / A 級候選池</div>
+        <div class="kpi-val up">{sa_count}</div>
+        <div class="kpi-sub">綜合評分 ≥ 65 且過門檻</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">多維共振標的</div>
@@ -1157,20 +1174,26 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         <div class="kpi-sub">高分 + 跑贏2800 + 多頭</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">綜合評分 ≥ 65 分</div>
-        <div class="kpi-val">{high_score_count}</div>
-        <div class="kpi-sub">A 級 / S 級候選池</div>
+        <div class="kpi-label">跑贏 2800 + 多頭蓄勢</div>
+        <div class="kpi-val up">{rs_setup_count}</div>
+        <div class="kpi-sub">MRS &gt; 0 且 Stage 2</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">排雷警示 / 未過門檻</div>
+        <div class="kpi-val down">{warn_count}</div>
+        <div class="kpi-sub">射倉、存倉、量價或流動性異常</div>
       </div>
     </div>
 
     <div class="controls">
       <button type="button" class="btn active" data-filter="all">全部顯示</button>
-      <button type="button" class="btn" data-filter="clean">無異常/過門檻</button>
-      <button type="button" class="btn" data-filter="resonance">共振標的</button>
+      <button type="button" class="btn" data-filter="sa">S/A 級 ({sa_count})</button>
+      <button type="button" class="btn" data-filter="clean">無異常/過門檻 ({clean_count})</button>
+      <button type="button" class="btn" data-filter="resonance">共振標的 ({resonance_count})</button>
       <button type="button" class="btn" data-filter="rssetup">跑贏2800+蓄勢</button>
-      <button type="button" class="btn" data-filter="highscore">≥ 65 分</button>
       <button type="button" class="btn" data-filter="signal">隱蔽吸籌</button>
       <button type="button" class="btn" data-filter="cr10">CR10 增持</button>
+      <button type="button" class="btn btn-warn" data-filter="warn">排雷警示 ({warn_count})</button>
       <span id="visibleCount" class="visible-stat"></span>
       <input id="searchInput" type="search" class="search-box" placeholder="搜尋代號、名稱或板塊..." />
     </div>
@@ -1225,12 +1248,13 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
           const matchSearch = !q || searchText.includes(q);
 
           let matchFilter = true;
-          if (activeFilter === "clean") matchFilter = tr.dataset.clean === "1";
+          if (activeFilter === "sa") matchFilter = tr.dataset.sa === "1";
+          else if (activeFilter === "clean") matchFilter = tr.dataset.clean === "1";
           else if (activeFilter === "resonance") matchFilter = tr.dataset.resonance === "1";
           else if (activeFilter === "rssetup") matchFilter = tr.dataset.rssetup === "1";
-          else if (activeFilter === "highscore") matchFilter = tr.dataset.highscore === "1";
           else if (activeFilter === "signal") matchFilter = tr.dataset.signal === "1";
           else if (activeFilter === "cr10") matchFilter = tr.dataset.cr10 === "1";
+          else if (activeFilter === "warn") matchFilter = tr.dataset.warn === "1";
 
           const visible = matchSearch && matchFilter;
           tr.style.display = visible ? "" : "none";
@@ -1333,7 +1357,10 @@ def main() -> None:
     results: list[dict[str, Any]] = []
 
     with requests.Session() as session:
-        for stock_code, meta in universe.items():
+        for idx, (stock_code, meta) in enumerate(universe.items(), start=1):
+            if idx % 10 == 1 or idx == len(universe):
+                print(f"[PROGRESS] 掃描進度：{idx}/{len(universe)}（{stock_code}.HK {meta['name']}）", flush=True)
+
             price_df = fetch_price_history(stock_code, bench_df=bench_df, days=380)
             if price_df.empty:
                 continue
@@ -1355,9 +1382,10 @@ def main() -> None:
                 if fetched_for_stock >= target_fetch_count:
                     break
 
+            stock_new_frames = [f for f in new_frames if not f.empty and (f["stock_code"] == stock_code).all()]
             combined_ccass = (
-                pd.concat([stock_hist] + [f for f in new_frames if not f.empty and (f["stock_code"] == stock_code).all()], ignore_index=True)
-                if new_frames
+                pd.concat([stock_hist] + stock_new_frames, ignore_index=True)
+                if stock_new_frames
                 else stock_hist
             )
             if not combined_ccass.empty:
