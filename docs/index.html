@@ -23,52 +23,52 @@
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 20px;
-      line-height: 1.45;
+      padding: 12px 16px;
+      line-height: 1.3;
     }
-    .container { max-width: 1680px; margin: 0 auto; }
+    .container { max-width: 1860px; margin: 0 auto; }
     .header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 8px 16px;
-      margin-bottom: 16px;
+      gap: 6px 14px;
+      margin-bottom: 10px;
     }
-    h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.2px; }
-    .meta { color: var(--muted); font-size: 0.86rem; }
+    h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+    .meta { color: var(--muted); font-size: 0.78rem; }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .kpi-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 13px 16px;
+      border-radius: 6px;
+      padding: 8px 12px;
     }
-    .kpi-label { color: var(--muted); font-size: 0.82rem; margin-bottom: 4px; }
-    .kpi-val { font-size: 1.38rem; font-weight: 700; }
-    .kpi-sub { color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+    .kpi-label { color: var(--muted); font-size: 0.75rem; }
+    .kpi-val { font-size: 1.15rem; font-weight: 700; margin: 2px 0; }
+    .kpi-sub { color: var(--muted); font-size: 0.70rem; }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .btn {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 13px;
-      border-radius: 6px;
+      padding: 5px 10px;
+      border-radius: 5px;
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     .btn:hover { background: var(--card-hover); border-color: #484f58; }
@@ -88,29 +88,29 @@
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.78rem;
       margin-left: auto;
-      min-width: 220px;
+      min-width: 190px;
     }
     .search-box:focus { outline: none; border-color: var(--accent); }
-    .visible-stat { color: var(--muted); font-size: 0.82rem; }
+    .visible-stat { color: var(--muted); font-size: 0.76rem; }
 
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 6px;
       background: var(--card);
     }
     table {
       width: 100%;
       border-collapse: collapse;
       white-space: nowrap;
-      font-size: 0.86rem;
+      font-size: 0.78rem;
     }
     th, td {
-      padding: 9px 11px;
+      padding: 5px 7px;
       text-align: right;
       border-bottom: 1px solid var(--border);
     }
@@ -126,7 +126,7 @@
       z-index: 1;
     }
     th:hover { color: var(--text); background: #1a2029; }
-    th .sort-ind { margin-left: 4px; font-size: 0.72rem; opacity: 0.65; }
+    th .sort-ind { margin-left: 3px; font-size: 0.68rem; opacity: 0.65; }
     th.sort-asc .sort-ind::after { content: "▲"; color: var(--up); opacity: 1; }
     th.sort-desc .sort-ind::after { content: "▼"; color: var(--up); opacity: 1; }
     th:not(.sort-asc):not(.sort-desc) .sort-ind::after { content: "⇅"; }
@@ -138,22 +138,22 @@
     .up { color: var(--up); font-weight: 600; }
     .down { color: var(--down); font-weight: 600; }
     .muted { color: var(--muted); }
-    .sub-score { font-size: 0.76rem; color: var(--muted); }
+    .sub-score { font-size: 0.71rem; color: var(--muted); }
 
     .sector-tag {
       display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      font-size: 0.72rem;
+      margin-left: 4px;
+      padding: 0 5px;
+      font-size: 0.68rem;
       color: var(--muted);
       background: rgba(139, 148, 158, 0.14);
-      border-radius: 4px;
+      border-radius: 3px;
     }
     .score-pill {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 1px 6px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       border: 1px solid transparent;
     }
@@ -165,10 +165,10 @@
 
     .tag-badge, .tag-warn, .tag-neutral {
       display: inline-block;
-      margin: 1px 4px 1px 0;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 0.73rem;
+      margin: 0 3px 0 0;
+      padding: 0 5px;
+      border-radius: 3px;
+      font-size: 0.68rem;
     }
     .tag-badge {
       color: var(--text);
@@ -189,12 +189,12 @@
 
     .pulse-dot {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--up);
-      margin-right: 6px;
-      box-shadow: 0 0 8px var(--up);
+      margin-right: 4px;
+      box-shadow: 0 0 6px var(--up);
       vertical-align: middle;
     }
   </style>
@@ -203,14 +203,14 @@
   <div class="container">
     <div class="header">
       <h1>港股通 CCASS 籌碼與突破綜合評分系統</h1>
-      <div class="meta">最後更新：2026-12-15 14:01:47 HKT ｜ 漲跌與淨流入：綠升紅跌（CCASS 已做 T+2 交易日對齊）</div>
+      <div class="meta">最後更新：2026-12-15 14:18:06 HKT ｜ 綠升紅跌（CCASS T+2 對齊）</div>
     </div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">掃描總數</div>
         <div class="kpi-val">55</div>
-        <div class="kpi-sub">無異常/過門檻：50 檔</div>
+        <div class="kpi-sub">過門檻 51 ＝ 蓄勢 4 ＋ 其餘 47</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">S / A 級候選池</div>
@@ -228,21 +228,27 @@
         <div class="kpi-sub">MRS &gt; 0 且 Stage 2</div>
       </div>
       <div class="kpi-card">
+        <div class="kpi-label">其餘觀察池（無異常）</div>
+        <div class="kpi-val">47</div>
+        <div class="kpi-sub">過門檻但未入蓄勢/共振</div>
+      </div>
+      <div class="kpi-card">
         <div class="kpi-label">排雷警示 / 未過門檻</div>
-        <div class="kpi-val down">5</div>
-        <div class="kpi-sub">射倉、存倉、量價或流動性異常</div>
+        <div class="kpi-val down">4</div>
+        <div class="kpi-sub">射倉、存倉或流動性異常</div>
       </div>
     </div>
 
     <div class="controls">
-      <button type="button" class="btn active" data-filter="all">全部顯示</button>
+      <button type="button" class="btn active" data-filter="all">全部 (55)</button>
       <button type="button" class="btn" data-filter="sa">S/A 級 (0)</button>
-      <button type="button" class="btn" data-filter="clean">無異常/過門檻 (50)</button>
-      <button type="button" class="btn" data-filter="resonance">共振標的 (0)</button>
-      <button type="button" class="btn" data-filter="rssetup">跑贏2800+蓄勢</button>
+      <button type="button" class="btn" data-filter="clean">無異常/過門檻 (51)</button>
+      <button type="button" class="btn" data-filter="resonance">共振 (0)</button>
+      <button type="button" class="btn" data-filter="rssetup">跑贏2800+蓄勢 (4)</button>
+      <button type="button" class="btn" data-filter="other">其餘觀察池 (47)</button>
       <button type="button" class="btn" data-filter="signal">隱蔽吸籌</button>
       <button type="button" class="btn" data-filter="cr10">CR10 增持</button>
-      <button type="button" class="btn btn-warn" data-filter="warn">排雷警示 (5)</button>
+      <button type="button" class="btn btn-warn" data-filter="warn">排雷警示 (4)</button>
       <span id="visibleCount" class="visible-stat"></span>
       <input id="searchInput" type="search" class="search-box" placeholder="搜尋代號、名稱或板塊..." />
     </div>
@@ -257,8 +263,8 @@
             <th data-col="3">現價<span class="sort-ind"></span></th>
             <th data-col="4">5日漲跌<span class="sort-ind"></span></th>
             <th data-col="5">參考止損<span class="sort-ind"></span></th>
-            <th data-col="6">MRS / 63日<span class="sort-ind"></span></th>
-            <th data-col="7">趨勢 / 距高<span class="sort-ind"></span></th>
+            <th data-col="6">MRS (63日)<span class="sort-ind"></span></th>
+            <th data-col="7">趨勢/距高<span class="sort-ind"></span></th>
             <th data-col="8">主力佔比<span class="sort-ind"></span></th>
             <th data-col="9">CR10<span class="sort-ind"></span></th>
             <th data-col="10">CR10變動<span class="sort-ind"></span></th>
@@ -270,30 +276,27 @@
         </thead>
         <tbody>
           
-        <tr data-rssetup="1" data-resonance="0" data-sa="0" data-warn="0" data-signal="1" data-cr10="1" data-clean="1" data-search="01766 中國中車 軌交裝備">
+        <tr data-rssetup="1" data-resonance="0" data-sa="0" data-warn="0" data-other="0" data-signal="1" data-cr10="1" data-clean="1" data-search="01766 中國中車 軌交裝備">
             <td class="text-left" data-sort-type="text" data-val="01766 中國中車">
-                <strong>01766.HK</strong> 中國中車
+                <strong>01766</strong> 中國中車
                 <span class="sector-tag">軌交裝備</span>
             </td>
             <td data-sort-type="num" data-val="62.0000">
-                <span class="score-pill grade-B">62 分 (B)</span>
+                <span class="score-pill grade-B">62 (B)</span>
             </td>
             <td data-sort-type="num" data-val="62.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">12 / 25 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">12/25/25</span>
             </td>
-            <td data-sort-type="num" data-val="5.8950">5.89</td>
+            <td data-sort-type="num" data-val="5.8850">5.89</td>
             <td class="up" data-sort-type="num" data-val="4.6903">+4.69%</td>
-            <td data-sort-type="num" data-val="0.7532">
-                <span>5.85</span><br>
-                <span class="sub-score muted">-0.8%</span>
+            <td data-sort-type="num" data-val="0.5845">
+                <span>5.85</span> <span class="sub-score muted">(-0.6%)</span>
             </td>
-            <td data-sort-type="num" data-val="20.8446">
-                <span class="up">+20.84</span><br>
-                <span class="sub-score up">63日 +23.9%</span>
+            <td data-sort-type="num" data-val="20.4283">
+                <span class="up">+20.43</span> <span class="sub-score up">(+24%)</span>
             </td>
-            <td data-sort-type="num" data-val="-1.2455">
-                <span class="tag-badge">S2多頭</span><br>
-                <span class="sub-score up">距高 -1.2%</span>
+            <td data-sort-type="num" data-val="-1.4130">
+                <span class="tag-badge">S2</span> <span class="sub-score up">-1.4%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="13.1499">+13.15%</td>
             <td data-sort-type="num" data-val="88.0523">88.05%</td>
@@ -304,30 +307,27 @@
             <td class="text-left" data-sort-type="text" data-val="隱蔽吸籌 散戶減持 北水淨買 主力吸籌13% 🚀rs跑贏2800 📈多頭排列"><span class="tag-badge">隱蔽吸籌</span><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">主力吸籌13%</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">📈多頭排列</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="1" data-cr10="0" data-clean="1" data-search="01088 中國神華 煤炭資源">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="1" data-cr10="0" data-clean="1" data-search="01088 中國神華 煤炭資源">
             <td class="text-left" data-sort-type="text" data-val="01088 中國神華">
-                <strong>01088.HK</strong> 中國神華
+                <strong>01088</strong> 中國神華
                 <span class="sector-tag">煤炭資源</span>
             </td>
             <td data-sort-type="num" data-val="61.0000">
-                <span class="score-pill grade-B">61 分 (B)</span>
+                <span class="score-pill grade-B">61 (B)</span>
             </td>
             <td data-sort-type="num" data-val="61.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11 / 25 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11/25/25</span>
             </td>
-            <td data-sort-type="num" data-val="40.6800">40.68</td>
+            <td data-sort-type="num" data-val="40.5400">40.54</td>
             <td class="down" data-sort-type="num" data-val="-1.5752">-1.58%</td>
-            <td data-sort-type="num" data-val="3.7775">
-                <span>39.14</span><br>
-                <span class="sub-score muted">-3.8%</span>
+            <td data-sort-type="num" data-val="3.4452">
+                <span>39.14</span> <span class="sub-score muted">(-3.4%)</span>
             </td>
-            <td data-sort-type="num" data-val="4.5849">
-                <span class="up">+4.58</span><br>
-                <span class="sub-score up">63日 +1.7%</span>
+            <td data-sort-type="num" data-val="4.0437">
+                <span class="up">+4.04</span> <span class="sub-score up">(+1%)</span>
             </td>
-            <td data-sort-type="num" data-val="-13.2363">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score up">距高 -13.2%</span>
+            <td data-sort-type="num" data-val="-13.5349">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score up">-13.5%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="10.5445">+10.54%</td>
             <td data-sort-type="num" data-val="95.9569">95.96%</td>
@@ -338,30 +338,27 @@
             <td class="text-left" data-sort-type="text" data-val="隱蔽吸籌 散戶減持 北水淨買 主力淨買入 🚀rs跑贏2800 vcp波動收縮 🔇縮量蓄勢"><span class="tag-neutral">🔄託管調倉</span><span class="tag-badge">隱蔽吸籌</span><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">主力淨買入</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="02331 李寧 體育消費">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="02331 李寧 體育消費">
             <td class="text-left" data-sort-type="text" data-val="02331 李寧">
-                <strong>02331.HK</strong> 李寧
+                <strong>02331</strong> 李寧
                 <span class="sector-tag">體育消費</span>
             </td>
             <td data-sort-type="num" data-val="54.0000">
-                <span class="score-pill grade-B">54 分 (B)</span>
+                <span class="score-pill grade-B">54 (B)</span>
             </td>
             <td data-sort-type="num" data-val="54.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">25 / 4 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">25/4/25</span>
             </td>
-            <td data-sort-type="num" data-val="13.4900">13.49</td>
+            <td data-sort-type="num" data-val="13.5500">13.55</td>
             <td class="up" data-sort-type="num" data-val="4.0279">+4.03%</td>
-            <td data-sort-type="num" data-val="1.0901">
-                <span>13.34</span><br>
-                <span class="sub-score muted">-1.1%</span>
+            <td data-sort-type="num" data-val="1.5280">
+                <span>13.34</span> <span class="sub-score muted">(-1.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="27.5291">
-                <span class="up">+27.53</span><br>
-                <span class="sub-score up">63日 +37.7%</span>
+            <td data-sort-type="num" data-val="27.8623">
+                <span class="up">+27.86</span> <span class="sub-score up">(+38%)</span>
             </td>
-            <td data-sort-type="num" data-val="-26.8314">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -26.8%</span>
+            <td data-sort-type="num" data-val="-26.5060">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-26.5%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="1.4128">+1.41%</td>
             <td data-sort-type="num" data-val="92.6331">92.63%</td>
@@ -372,30 +369,27 @@
             <td class="text-left" data-sort-type="text" data-val="cr10增+1.0% 散戶減持 北水淨買 🚀rs跑贏2800"><span class="tag-neutral">🔄託管調倉</span><span class="tag-badge">CR10增+1.0%</span><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span></td>
         </tr>
         
-        <tr data-rssetup="1" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="00144 招商局港口 港口物流">
+        <tr data-rssetup="1" data-resonance="0" data-sa="0" data-warn="0" data-other="0" data-signal="0" data-cr10="1" data-clean="1" data-search="00144 招商局港口 港口物流">
             <td class="text-left" data-sort-type="text" data-val="00144 招商局港口">
-                <strong>00144.HK</strong> 招商局港口
+                <strong>00144</strong> 招商局港口
                 <span class="sector-tag">港口物流</span>
             </td>
             <td data-sort-type="num" data-val="49.0000">
-                <span class="score-pill grade-C">49 分 (C)</span>
+                <span class="score-pill grade-C">49 (C)</span>
             </td>
             <td data-sort-type="num" data-val="49.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 17 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/17/25</span>
             </td>
             <td data-sort-type="num" data-val="18.2300">18.23</td>
             <td class="up" data-sort-type="num" data-val="4.3779">+4.38%</td>
             <td data-sort-type="num" data-val="1.3187">
-                <span>17.99</span><br>
-                <span class="sub-score muted">-1.3%</span>
+                <span>17.99</span> <span class="sub-score muted">(-1.3%)</span>
             </td>
-            <td data-sort-type="num" data-val="20.2031">
-                <span class="up">+20.20</span><br>
-                <span class="sub-score up">63日 +23.7%</span>
+            <td data-sort-type="num" data-val="19.9901">
+                <span class="up">+19.99</span> <span class="sub-score up">(+23%)</span>
             </td>
             <td data-sort-type="num" data-val="-0.2189">
-                <span class="tag-badge">S2多頭</span><br>
-                <span class="sub-score up">距高 -0.2%</span>
+                <span class="tag-badge">S2</span> <span class="sub-score up">-0.2%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="6.7120">+6.71%</td>
             <td data-sort-type="num" data-val="97.2435">97.24%</td>
@@ -406,30 +400,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 主力淨買入 🚀rs跑贏2800 📈多頭排列 逼近前高蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">主力淨買入</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">📈多頭排列</span><span class="tag-badge">逼近前高蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="02276 康耐特光學 ai眼鏡">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="02276 康耐特光學 ai眼鏡">
             <td class="text-left" data-sort-type="text" data-val="02276 康耐特光學">
-                <strong>02276.HK</strong> 康耐特光學
+                <strong>02276</strong> 康耐特光學
                 <span class="sector-tag">AI眼鏡</span>
             </td>
             <td data-sort-type="num" data-val="47.0000">
-                <span class="score-pill grade-C">47 分 (C)</span>
+                <span class="score-pill grade-C">47 (C)</span>
             </td>
             <td data-sort-type="num" data-val="47.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">12 / 10 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">12/10/25</span>
             </td>
             <td data-sort-type="num" data-val="38.9000">38.90</td>
             <td class="up" data-sort-type="num" data-val="6.2640">+6.26%</td>
             <td data-sort-type="num" data-val="1.4720">
-                <span>38.33</span><br>
-                <span class="sub-score muted">-1.5%</span>
+                <span>38.33</span> <span class="sub-score muted">(-1.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="13.9048">
-                <span class="up">+13.90</span><br>
-                <span class="sub-score up">63日 +5.7%</span>
+            <td data-sort-type="num" data-val="13.7028">
+                <span class="up">+13.70</span> <span class="sub-score up">(+6%)</span>
             </td>
             <td data-sort-type="num" data-val="-40.8378">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -40.8%</span>
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-40.8%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="4.0518">+4.05%</td>
             <td data-sort-type="num" data-val="94.3993">94.40%</td>
@@ -440,30 +431,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 北水淨買 貨源歸邊 🚀rs跑贏2800"><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">貨源歸邊</span><span class="tag-badge">🚀RS跑贏2800</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="06862 海底撈 餐飲消費">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="06862 海底撈 餐飲消費">
             <td class="text-left" data-sort-type="text" data-val="06862 海底撈">
-                <strong>06862.HK</strong> 海底撈
+                <strong>06862</strong> 海底撈
                 <span class="sector-tag">餐飲消費</span>
             </td>
             <td data-sort-type="num" data-val="47.0000">
-                <span class="score-pill grade-C">47 分 (C)</span>
+                <span class="score-pill grade-C">47 (C)</span>
             </td>
             <td data-sort-type="num" data-val="47.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 18 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/18/25</span>
             </td>
             <td data-sort-type="num" data-val="10.2100">10.21</td>
             <td class="up" data-sort-type="num" data-val="4.5645">+4.56%</td>
             <td data-sort-type="num" data-val="1.7669">
-                <span>10.03</span><br>
-                <span class="sub-score muted">-1.8%</span>
+                <span>10.03</span> <span class="sub-score muted">(-1.8%)</span>
             </td>
-            <td data-sort-type="num" data-val="9.8487">
-                <span class="up">+9.85</span><br>
-                <span class="sub-score up">63日 +15.6%</span>
+            <td data-sort-type="num" data-val="9.6539">
+                <span class="up">+9.65</span> <span class="sub-score up">(+15%)</span>
             </td>
             <td data-sort-type="num" data-val="-39.2735">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -39.3%</span>
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-39.3%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="7.3802">+7.38%</td>
             <td data-sort-type="num" data-val="97.0126">97.01%</td>
@@ -474,30 +462,27 @@
             <td class="text-left" data-sort-type="text" data-val="主力淨買入 🚀rs跑贏2800"><span class="tag-badge">主力淨買入</span><span class="tag-badge">🚀RS跑贏2800</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="00291 華潤啤酒 必選消費">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="00291 華潤啤酒 必選消費">
             <td class="text-left" data-sort-type="text" data-val="00291 華潤啤酒">
-                <strong>00291.HK</strong> 華潤啤酒
+                <strong>00291</strong> 華潤啤酒
                 <span class="sector-tag">必選消費</span>
             </td>
             <td data-sort-type="num" data-val="46.0000">
-                <span class="score-pill grade-C">46 分 (C)</span>
+                <span class="score-pill grade-C">46 (C)</span>
             </td>
             <td data-sort-type="num" data-val="46.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">18 / 3 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">18/3/25</span>
             </td>
-            <td data-sort-type="num" data-val="23.9600">23.96</td>
+            <td data-sort-type="num" data-val="23.9800">23.98</td>
             <td class="up" data-sort-type="num" data-val="11.1969">+11.20%</td>
-            <td data-sort-type="num" data-val="2.4103">
-                <span>23.38</span><br>
-                <span class="sub-score muted">-2.4%</span>
+            <td data-sort-type="num" data-val="2.4917">
+                <span>23.38</span> <span class="sub-score muted">(-2.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="28.3493">
-                <span class="up">+28.35</span><br>
-                <span class="sub-score up">63日 +41.3%</span>
+            <td data-sort-type="num" data-val="28.2277">
+                <span class="up">+28.23</span> <span class="sub-score up">(+41%)</span>
             </td>
-            <td data-sort-type="num" data-val="-9.4297">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score up">距高 -9.4%</span>
+            <td data-sort-type="num" data-val="-9.3541">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score up">-9.4%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="1.2145">+1.21%</td>
             <td data-sort-type="num" data-val="93.2002">93.20%</td>
@@ -508,30 +493,27 @@
             <td class="text-left" data-sort-type="text" data-val="cr10增+0.9% 北水淨買 🚀rs跑贏2800 逼近前高蓄勢"><span class="tag-badge">CR10增+0.9%</span><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">逼近前高蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="06693 赤峰黃金 黃金">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="06693 赤峰黃金 黃金">
             <td class="text-left" data-sort-type="text" data-val="06693 赤峰黃金">
-                <strong>06693.HK</strong> 赤峰黃金
+                <strong>06693</strong> 赤峰黃金
                 <span class="sector-tag">黃金</span>
             </td>
             <td data-sort-type="num" data-val="45.0000">
-                <span class="score-pill grade-C">45 分 (C)</span>
+                <span class="score-pill grade-C">45 (C)</span>
             </td>
             <td data-sort-type="num" data-val="45.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">13 / 12 / 20</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">13/12/20</span>
             </td>
-            <td data-sort-type="num" data-val="33.7000">33.70</td>
+            <td data-sort-type="num" data-val="33.8400">33.84</td>
             <td class="up" data-sort-type="num" data-val="11.2167">+11.22%</td>
-            <td data-sort-type="num" data-val="2.5077">
-                <span>32.85</span><br>
-                <span class="sub-score muted">-2.5%</span>
+            <td data-sort-type="num" data-val="2.9111">
+                <span>32.85</span> <span class="sub-score muted">(-2.9%)</span>
             </td>
-            <td data-sort-type="num" data-val="5.8151">
-                <span class="up">+5.82</span><br>
-                <span class="sub-score up">63日 +2.0%</span>
+            <td data-sort-type="num" data-val="6.0615">
+                <span class="up">+6.06</span> <span class="sub-score up">(+2%)</span>
             </td>
-            <td data-sort-type="num" data-val="-31.7700">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -31.8%</span>
+            <td data-sort-type="num" data-val="-31.4865">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-31.5%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="4.7313">+4.73%</td>
             <td data-sort-type="num" data-val="95.1219">95.12%</td>
@@ -542,30 +524,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 🚀rs跑贏2800"><span class="tag-badge">散戶減持</span><span class="tag-badge">🚀RS跑贏2800</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="01378 中國宏橋 有色金屬">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="01378 中國宏橋 有色金屬">
             <td class="text-left" data-sort-type="text" data-val="01378 中國宏橋">
-                <strong>01378.HK</strong> 中國宏橋
+                <strong>01378</strong> 中國宏橋
                 <span class="sector-tag">有色金屬</span>
             </td>
             <td data-sort-type="num" data-val="45.0000">
-                <span class="score-pill grade-C">45 分 (C)</span>
+                <span class="score-pill grade-C">45 (C)</span>
             </td>
             <td data-sort-type="num" data-val="45.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">8 / 22 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">8/22/15</span>
             </td>
-            <td data-sort-type="num" data-val="16.9700">16.97</td>
+            <td data-sort-type="num" data-val="17.0300">17.03</td>
             <td class="down" data-sort-type="num" data-val="-1.7472">-1.75%</td>
-            <td data-sort-type="num" data-val="4.2525">
-                <span>16.25</span><br>
-                <span class="sub-score muted">-4.3%</span>
+            <td data-sort-type="num" data-val="4.5898">
+                <span>16.25</span> <span class="sub-score muted">(-4.6%)</span>
             </td>
-            <td data-sort-type="num" data-val="-10.7441">
-                <span class="down">-10.74</span><br>
-                <span class="sub-score down">63日 -11.2%</span>
+            <td data-sort-type="num" data-val="-10.5906">
+                <span class="down">-10.59</span> <span class="sub-score down">(-11%)</span>
             </td>
-            <td data-sort-type="num" data-val="-56.6539">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -56.7%</span>
+            <td data-sort-type="num" data-val="-56.5007">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-56.5%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="8.7297">+8.73%</td>
             <td data-sort-type="num" data-val="95.5183">95.52%</td>
@@ -576,30 +555,58 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 主力淨買入 vcp波動收縮 🔇縮量蓄勢"><span class="tag-neutral">🔄託管調倉</span><span class="tag-badge">散戶減持</span><span class="tag-badge">主力淨買入</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="1" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="02020 安踏體育 體育消費">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="09880 優必選 機械人">
+            <td class="text-left" data-sort-type="text" data-val="09880 優必選">
+                <strong>09880</strong> 優必選
+                <span class="sector-tag">機械人</span>
+            </td>
+            <td data-sort-type="num" data-val="43.0000">
+                <span class="score-pill grade-C">43 (C)</span>
+            </td>
+            <td data-sort-type="num" data-val="43.0000">
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">14/6/23</span>
+            </td>
+            <td data-sort-type="num" data-val="72.5000">72.50</td>
+            <td class="down" data-sort-type="num" data-val="-0.2381">-0.24%</td>
+            <td data-sort-type="num" data-val="9.2148">
+                <span>65.82</span> <span class="sub-score down">(-9.2%)</span>
+            </td>
+            <td data-sort-type="num" data-val="6.9185">
+                <span class="up">+6.92</span> <span class="sub-score up">(+4%)</span>
+            </td>
+            <td data-sort-type="num" data-val="-53.6445">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-53.6%</span>
+            </td>
+            <td class="up" data-sort-type="num" data-val="2.2852">+2.29%</td>
+            <td data-sort-type="num" data-val="90.7890">90.79%</td>
+            <td class="up" data-sort-type="num" data-val="0.1886">+0.19%</td>
+            <td class="down" data-sort-type="num" data-val="-7229251">-7,229,251</td>
+            <td class="up" data-sort-type="num" data-val="8358784">+8,358,784</td>
+            <td class="down" data-sort-type="num" data-val="-759706">-759,706</td>
+            <td class="text-left" data-sort-type="text" data-val="散戶減持 北水淨買 🚀rs跑贏2800 溫和突破20日高"><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">溫和突破20日高</span></td>
+        </tr>
+        
+        <tr data-rssetup="1" data-resonance="0" data-sa="0" data-warn="0" data-other="0" data-signal="0" data-cr10="0" data-clean="1" data-search="02020 安踏體育 體育消費">
             <td class="text-left" data-sort-type="text" data-val="02020 安踏體育">
-                <strong>02020.HK</strong> 安踏體育
+                <strong>02020</strong> 安踏體育
                 <span class="sector-tag">體育消費</span>
             </td>
             <td data-sort-type="num" data-val="40.0000">
-                <span class="score-pill grade-C">40 分 (C)</span>
+                <span class="score-pill grade-C">40 (C)</span>
             </td>
             <td data-sort-type="num" data-val="40.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11 / 4 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11/4/25</span>
             </td>
             <td data-sort-type="num" data-val="82.5000">82.50</td>
             <td class="up" data-sort-type="num" data-val="1.8024">+1.80%</td>
             <td data-sort-type="num" data-val="0.8015">
-                <span>81.84</span><br>
-                <span class="sub-score muted">-0.8%</span>
+                <span>81.84</span> <span class="sub-score muted">(-0.8%)</span>
             </td>
-            <td data-sort-type="num" data-val="18.3483">
-                <span class="up">+18.35</span><br>
-                <span class="sub-score up">63日 +22.5%</span>
+            <td data-sort-type="num" data-val="18.1385">
+                <span class="up">+18.14</span> <span class="sub-score up">(+22%)</span>
             </td>
             <td data-sort-type="num" data-val="-3.8652">
-                <span class="tag-badge">S2多頭</span><br>
-                <span class="sub-score up">距高 -3.9%</span>
+                <span class="tag-badge">S2</span> <span class="sub-score up">-3.9%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="1.7320">+1.73%</td>
             <td data-sort-type="num" data-val="95.6558">95.66%</td>
@@ -610,30 +617,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 北水淨買 🚀rs跑贏2800 📈多頭排列 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">📈多頭排列</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="01288 農業銀行 內銀">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="01288 農業銀行 內銀">
             <td class="text-left" data-sort-type="text" data-val="01288 農業銀行">
-                <strong>01288.HK</strong> 農業銀行
+                <strong>01288</strong> 農業銀行
                 <span class="sector-tag">內銀</span>
             </td>
             <td data-sort-type="num" data-val="36.0000">
-                <span class="score-pill grade-C">36 分 (C)</span>
+                <span class="score-pill grade-C">36 (C)</span>
             </td>
             <td data-sort-type="num" data-val="36.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="6.4050">6.41</td>
+            <td data-sort-type="num" data-val="6.3950">6.39</td>
             <td class="down" data-sort-type="num" data-val="-1.2149">-1.21%</td>
-            <td data-sort-type="num" data-val="1.8981">
-                <span>6.28</span><br>
-                <span class="sub-score muted">-1.9%</span>
+            <td data-sort-type="num" data-val="1.7447">
+                <span>6.28</span> <span class="sub-score muted">(-1.7%)</span>
             </td>
-            <td data-sort-type="num" data-val="8.8410">
-                <span class="up">+8.84</span><br>
-                <span class="sub-score up">63日 +13.7%</span>
+            <td data-sort-type="num" data-val="8.4801">
+                <span class="up">+8.48</span> <span class="sub-score up">(+13%)</span>
             </td>
-            <td data-sort-type="num" data-val="-9.4700">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score up">距高 -9.5%</span>
+            <td data-sort-type="num" data-val="-9.6113">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score up">-9.6%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-2.8980">-2.90%</td>
             <td data-sort-type="num" data-val="94.8962">94.90%</td>
@@ -644,30 +648,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 北水淨買 🚀rs跑贏2800"><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="00941 中國移動 電訊">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="00941 中國移動 電訊">
             <td class="text-left" data-sort-type="text" data-val="00941 中國移動">
-                <strong>00941.HK</strong> 中國移動
+                <strong>00941</strong> 中國移動
                 <span class="sector-tag">電訊</span>
             </td>
             <td data-sort-type="num" data-val="36.0000">
-                <span class="score-pill grade-C">36 分 (C)</span>
+                <span class="score-pill grade-C">36 (C)</span>
             </td>
             <td data-sort-type="num" data-val="36.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="78.3500">78.35</td>
+            <td data-sort-type="num" data-val="78.4000">78.40</td>
             <td class="up" data-sort-type="num" data-val="0.1938">+0.19%</td>
-            <td data-sort-type="num" data-val="1.5111">
-                <span>77.17</span><br>
-                <span class="sub-score muted">-1.5%</span>
+            <td data-sort-type="num" data-val="1.5238">
+                <span>77.21</span> <span class="sub-score muted">(-1.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="7.6518">
-                <span class="up">+7.65</span><br>
-                <span class="sub-score up">63日 +9.0%</span>
+            <td data-sort-type="num" data-val="7.5286">
+                <span class="up">+7.53</span> <span class="sub-score up">(+9%)</span>
             </td>
-            <td data-sort-type="num" data-val="-4.9416">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score up">距高 -4.9%</span>
+            <td data-sort-type="num" data-val="-4.8810">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score up">-4.9%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-3.1114">-3.11%</td>
             <td data-sort-type="num" data-val="84.0201">84.02%</td>
@@ -678,30 +679,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 北水淨買 🚀rs跑贏2800 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="03968 招商銀行 內銀">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="03968 招商銀行 內銀">
             <td class="text-left" data-sort-type="text" data-val="03968 招商銀行">
-                <strong>03968.HK</strong> 招商銀行
+                <strong>03968</strong> 招商銀行
                 <span class="sector-tag">內銀</span>
             </td>
             <td data-sort-type="num" data-val="36.0000">
-                <span class="score-pill grade-C">36 分 (C)</span>
+                <span class="score-pill grade-C">36 (C)</span>
             </td>
             <td data-sort-type="num" data-val="36.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11/0/25</span>
             </td>
             <td data-sort-type="num" data-val="50.9500">50.95</td>
             <td class="up" data-sort-type="num" data-val="0.9699">+0.97%</td>
-            <td data-sort-type="num" data-val="0.5976">
-                <span>50.65</span><br>
-                <span class="sub-score muted">-0.6%</span>
+            <td data-sort-type="num" data-val="0.6953">
+                <span>50.60</span> <span class="sub-score muted">(-0.7%)</span>
             </td>
-            <td data-sort-type="num" data-val="7.4558">
-                <span class="up">+7.46</span><br>
-                <span class="sub-score up">63日 +9.4%</span>
+            <td data-sort-type="num" data-val="7.2652">
+                <span class="up">+7.27</span> <span class="sub-score up">(+9%)</span>
             </td>
             <td data-sort-type="num" data-val="-8.3633">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score up">距高 -8.4%</span>
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score up">-8.4%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-4.0491">-4.05%</td>
             <td data-sort-type="num" data-val="95.0984">95.10%</td>
@@ -712,30 +710,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 北水淨買 🚀rs跑贏2800 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="09999 網易-s 科技">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="09999 網易-s 科技">
             <td class="text-left" data-sort-type="text" data-val="09999 網易-s">
-                <strong>09999.HK</strong> 網易-S
+                <strong>09999</strong> 網易-S
                 <span class="sector-tag">科技</span>
             </td>
             <td data-sort-type="num" data-val="36.0000">
-                <span class="score-pill grade-C">36 分 (C)</span>
+                <span class="score-pill grade-C">36 (C)</span>
             </td>
             <td data-sort-type="num" data-val="36.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="171.4000">171.40</td>
+            <td data-sort-type="num" data-val="172.3000">172.30</td>
             <td class="up" data-sort-type="num" data-val="3.3680">+3.37%</td>
-            <td data-sort-type="num" data-val="1.4869">
-                <span>168.85</span><br>
-                <span class="sub-score muted">-1.5%</span>
+            <td data-sort-type="num" data-val="2.0015">
+                <span>168.85</span> <span class="sub-score muted">(-2.0%)</span>
             </td>
-            <td data-sort-type="num" data-val="0.4097">
-                <span class="up">+0.41</span><br>
-                <span class="sub-score up">63日 +1.5%</span>
+            <td data-sort-type="num" data-val="0.7524">
+                <span class="up">+0.75</span> <span class="sub-score up">(+2%)</span>
             </td>
-            <td data-sort-type="num" data-val="-26.0736">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -26.1%</span>
+            <td data-sort-type="num" data-val="-25.6854">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-25.7%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-1.7371">-1.74%</td>
             <td data-sort-type="num" data-val="98.6535">98.65%</td>
@@ -746,30 +741,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 北水淨買 🚀rs跑贏2800 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="01093 石藥集團 生物醫藥">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="01093 石藥集團 生物醫藥">
             <td class="text-left" data-sort-type="text" data-val="01093 石藥集團">
-                <strong>01093.HK</strong> 石藥集團
+                <strong>01093</strong> 石藥集團
                 <span class="sector-tag">生物醫藥</span>
             </td>
             <td data-sort-type="num" data-val="35.0000">
-                <span class="score-pill grade-C">35 分 (C)</span>
+                <span class="score-pill grade-C">35 (C)</span>
             </td>
             <td data-sort-type="num" data-val="35.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">10 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">10/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="8.2150">8.22</td>
+            <td data-sort-type="num" data-val="8.2250">8.23</td>
             <td class="down" data-sort-type="num" data-val="-0.8701">-0.87%</td>
-            <td data-sort-type="num" data-val="0.6211">
-                <span>8.16</span><br>
-                <span class="sub-score muted">-0.6%</span>
+            <td data-sort-type="num" data-val="0.9234">
+                <span>8.15</span> <span class="sub-score muted">(-0.9%)</span>
             </td>
-            <td data-sort-type="num" data-val="3.5988">
-                <span class="up">+3.60</span><br>
-                <span class="sub-score up">63日 +6.2%</span>
+            <td data-sort-type="num" data-val="3.5395">
+                <span class="up">+3.54</span> <span class="sub-score up">(+6%)</span>
             </td>
-            <td data-sort-type="num" data-val="-21.7795">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -21.8%</span>
+            <td data-sort-type="num" data-val="-21.6843">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-21.7%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-0.7714">-0.77%</td>
             <td data-sort-type="num" data-val="92.5121">92.51%</td>
@@ -780,30 +772,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 🚀rs跑贏2800 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="02015 理想汽車-w 新能源車">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="02015 理想汽車-w 新能源車">
             <td class="text-left" data-sort-type="text" data-val="02015 理想汽車-w">
-                <strong>02015.HK</strong> 理想汽車-W
+                <strong>02015</strong> 理想汽車-W
                 <span class="sector-tag">新能源車</span>
             </td>
             <td data-sort-type="num" data-val="33.0000">
-                <span class="score-pill grade-C">33 分 (C)</span>
+                <span class="score-pill grade-C">33 (C)</span>
             </td>
             <td data-sort-type="num" data-val="33.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 1 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/1/25</span>
             </td>
-            <td data-sort-type="num" data-val="46.4000">46.40</td>
+            <td data-sort-type="num" data-val="46.4800">46.48</td>
             <td class="down" data-sort-type="num" data-val="-7.3084">-7.31%</td>
-            <td data-sort-type="num" data-val="2.0869">
-                <span>45.43</span><br>
-                <span class="sub-score muted">-2.1%</span>
+            <td data-sort-type="num" data-val="2.2554">
+                <span>45.43</span> <span class="sub-score muted">(-2.3%)</span>
             </td>
-            <td data-sort-type="num" data-val="8.9469">
-                <span class="up">+8.95</span><br>
-                <span class="sub-score up">63日 +10.4%</span>
+            <td data-sort-type="num" data-val="8.9391">
+                <span class="up">+8.94</span> <span class="sub-score up">(+10%)</span>
             </td>
-            <td data-sort-type="num" data-val="-41.1914">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -41.2%</span>
+            <td data-sort-type="num" data-val="-41.0900">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-41.1%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="0.3454">+0.35%</td>
             <td data-sort-type="num" data-val="94.4038">94.40%</td>
@@ -814,30 +803,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 🚀rs跑贏2800 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="01177 中國生物製藥 生物醫藥">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="01177 中國生物製藥 生物醫藥">
             <td class="text-left" data-sort-type="text" data-val="01177 中國生物製藥">
-                <strong>01177.HK</strong> 中國生物製藥
+                <strong>01177</strong> 中國生物製藥
                 <span class="sector-tag">生物醫藥</span>
             </td>
             <td data-sort-type="num" data-val="32.0000">
-                <span class="score-pill grade-C">32 分 (C)</span>
+                <span class="score-pill grade-C">32 (C)</span>
             </td>
             <td data-sort-type="num" data-val="32.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="5.8600">5.86</td>
+            <td data-sort-type="num" data-val="5.8850">5.89</td>
             <td class="down" data-sort-type="num" data-val="-2.5974">-2.60%</td>
-            <td data-sort-type="num" data-val="1.4339">
-                <span>5.78</span><br>
-                <span class="sub-score muted">-1.4%</span>
+            <td data-sort-type="num" data-val="1.8526">
+                <span>5.78</span> <span class="sub-score muted">(-1.9%)</span>
             </td>
-            <td data-sort-type="num" data-val="18.4329">
-                <span class="up">+18.43</span><br>
-                <span class="sub-score up">63日 +18.0%</span>
+            <td data-sort-type="num" data-val="18.7213">
+                <span class="up">+18.72</span> <span class="sub-score up">(+18%)</span>
             </td>
-            <td data-sort-type="num" data-val="-17.6383">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -17.6%</span>
+            <td data-sort-type="num" data-val="-17.2870">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-17.3%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-10.6888">-10.69%</td>
             <td data-sort-type="num" data-val="91.0646">91.06%</td>
@@ -848,30 +834,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 🚀rs跑贏2800 vcp波動收縮"><span class="tag-badge">散戶減持</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="03692 翰森製藥 生物醫藥">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="03692 翰森製藥 生物醫藥">
             <td class="text-left" data-sort-type="text" data-val="03692 翰森製藥">
-                <strong>03692.HK</strong> 翰森製藥
+                <strong>03692</strong> 翰森製藥
                 <span class="sector-tag">生物醫藥</span>
             </td>
             <td data-sort-type="num" data-val="32.0000">
-                <span class="score-pill grade-C">32 分 (C)</span>
+                <span class="score-pill grade-C">32 (C)</span>
             </td>
             <td data-sort-type="num" data-val="32.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="35.1600">35.16</td>
+            <td data-sort-type="num" data-val="35.2400">35.24</td>
             <td class="up" data-sort-type="num" data-val="4.3404">+4.34%</td>
-            <td data-sort-type="num" data-val="1.0660">
-                <span>34.79</span><br>
-                <span class="sub-score muted">-1.1%</span>
+            <td data-sort-type="num" data-val="1.2906">
+                <span>34.79</span> <span class="sub-score muted">(-1.3%)</span>
             </td>
-            <td data-sort-type="num" data-val="14.1640">
-                <span class="up">+14.16</span><br>
-                <span class="sub-score up">63日 +14.3%</span>
+            <td data-sort-type="num" data-val="14.2179">
+                <span class="up">+14.22</span> <span class="sub-score up">(+14%)</span>
             </td>
-            <td data-sort-type="num" data-val="-19.3342">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -19.3%</span>
+            <td data-sort-type="num" data-val="-19.1507">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-19.2%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-1.2674">-1.27%</td>
             <td data-sort-type="num" data-val="96.7644">96.76%</td>
@@ -882,30 +865,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 🚀rs跑贏2800"><span class="tag-badge">散戶減持</span><span class="tag-badge">🚀RS跑贏2800</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="00386 中國石油化工 石油能源">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="00386 中國石油化工 石油能源">
             <td class="text-left" data-sort-type="text" data-val="00386 中國石油化工">
-                <strong>00386.HK</strong> 中國石油化工
+                <strong>00386</strong> 中國石油化工
                 <span class="sector-tag">石油能源</span>
             </td>
             <td data-sort-type="num" data-val="32.0000">
-                <span class="score-pill grade-C">32 分 (C)</span>
+                <span class="score-pill grade-C">32 (C)</span>
             </td>
             <td data-sort-type="num" data-val="32.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="4.4600">4.46</td>
+            <td data-sort-type="num" data-val="4.4650">4.47</td>
             <td class="down" data-sort-type="num" data-val="-0.5612">-0.56%</td>
-            <td data-sort-type="num" data-val="2.8467">
-                <span>4.33</span><br>
-                <span class="sub-score muted">-2.8%</span>
+            <td data-sort-type="num" data-val="2.8555">
+                <span>4.34</span> <span class="sub-score muted">(-2.9%)</span>
             </td>
-            <td data-sort-type="num" data-val="8.0236">
-                <span class="up">+8.02</span><br>
-                <span class="sub-score up">63日 +8.9%</span>
+            <td data-sort-type="num" data-val="7.9515">
+                <span class="up">+7.95</span> <span class="sub-score up">(+9%)</span>
             </td>
-            <td data-sort-type="num" data-val="-17.0820">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -17.1%</span>
+            <td data-sort-type="num" data-val="-16.9890">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-17.0%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-8.8731">-8.87%</td>
             <td data-sort-type="num" data-val="86.9014">86.90%</td>
@@ -913,33 +893,30 @@
             <td class="down" data-sort-type="num" data-val="-33504766">-33,504,766</td>
             <td class="down" data-sort-type="num" data-val="-1436000">-1,436,000</td>
             <td class="down" data-sort-type="num" data-val="-5225535">-5,225,535</td>
-            <td class="text-left" data-sort-type="text" data-val="散戶減持 🚀rs跑贏2800 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
+            <td class="text-left" data-sort-type="text" data-val="散戶減持 🚀rs跑贏2800 vcp波動收縮"><span class="tag-badge">散戶減持</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="01787 山東黃金 黃金">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="01787 山東黃金 黃金">
             <td class="text-left" data-sort-type="text" data-val="01787 山東黃金">
-                <strong>01787.HK</strong> 山東黃金
+                <strong>01787</strong> 山東黃金
                 <span class="sector-tag">黃金</span>
             </td>
             <td data-sort-type="num" data-val="30.0000">
-                <span class="score-pill grade-C">30 分 (C)</span>
+                <span class="score-pill grade-C">30 (C)</span>
             </td>
             <td data-sort-type="num" data-val="30.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">15 / 0 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">15/0/15</span>
             </td>
-            <td data-sort-type="num" data-val="16.9400">16.94</td>
+            <td data-sort-type="num" data-val="17.0100">17.01</td>
             <td class="up" data-sort-type="num" data-val="5.8068">+5.81%</td>
-            <td data-sort-type="num" data-val="3.0844">
-                <span>16.42</span><br>
-                <span class="sub-score muted">-3.1%</span>
+            <td data-sort-type="num" data-val="3.4832">
+                <span>16.42</span> <span class="sub-score muted">(-3.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="-7.3156">
-                <span class="down">-7.32</span><br>
-                <span class="sub-score down">63日 -17.6%</span>
+            <td data-sort-type="num" data-val="-7.1016">
+                <span class="down">-7.10</span> <span class="sub-score down">(-18%)</span>
             </td>
-            <td data-sort-type="num" data-val="-68.3416">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -68.3%</span>
+            <td data-sort-type="num" data-val="-68.2107">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-68.2%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-5.5132">-5.51%</td>
             <td data-sort-type="num" data-val="91.2086">91.21%</td>
@@ -950,30 +927,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 北水淨買 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="1" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="02319 蒙牛乳業 必選消費">
+        <tr data-rssetup="1" data-resonance="0" data-sa="0" data-warn="0" data-other="0" data-signal="0" data-cr10="0" data-clean="1" data-search="02319 蒙牛乳業 必選消費">
             <td class="text-left" data-sort-type="text" data-val="02319 蒙牛乳業">
-                <strong>02319.HK</strong> 蒙牛乳業
+                <strong>02319</strong> 蒙牛乳業
                 <span class="sector-tag">必選消費</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="score-pill grade-C">29 分 (C)</span>
+                <span class="score-pill grade-C">29 (C)</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/25</span>
             </td>
             <td data-sort-type="num" data-val="22.7200">22.72</td>
             <td class="up" data-sort-type="num" data-val="3.6331">+3.63%</td>
             <td data-sort-type="num" data-val="2.1642">
-                <span>22.23</span><br>
-                <span class="sub-score muted">-2.2%</span>
+                <span>22.23</span> <span class="sub-score muted">(-2.2%)</span>
             </td>
-            <td data-sort-type="num" data-val="26.3596">
-                <span class="up">+26.36</span><br>
-                <span class="sub-score up">63日 +36.3%</span>
+            <td data-sort-type="num" data-val="26.1358">
+                <span class="up">+26.14</span> <span class="sub-score up">(+36%)</span>
             </td>
             <td data-sort-type="num" data-val="-2.8229">
-                <span class="tag-badge">S2多頭</span><br>
-                <span class="sub-score up">距高 -2.8%</span>
+                <span class="tag-badge">S2</span> <span class="sub-score up">-2.8%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-0.6762">-0.68%</td>
             <td data-sort-type="num" data-val="96.7395">96.74%</td>
@@ -984,30 +958,27 @@
             <td class="text-left" data-sort-type="text" data-val="北水淨買 🚀rs跑贏2800 📈多頭排列 🔇縮量蓄勢"><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">📈多頭排列</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="00939 建設銀行 內銀">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="00939 建設銀行 內銀">
             <td class="text-left" data-sort-type="text" data-val="00939 建設銀行">
-                <strong>00939.HK</strong> 建設銀行
+                <strong>00939</strong> 建設銀行
                 <span class="sector-tag">內銀</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="score-pill grade-C">29 分 (C)</span>
+                <span class="score-pill grade-C">29 (C)</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="9.7750">9.77</td>
+            <td data-sort-type="num" data-val="9.7550">9.76</td>
             <td class="down" data-sort-type="num" data-val="-0.8573">-0.86%</td>
-            <td data-sort-type="num" data-val="2.2813">
-                <span>9.55</span><br>
-                <span class="sub-score muted">-2.3%</span>
+            <td data-sort-type="num" data-val="2.0810">
+                <span>9.55</span> <span class="sub-score muted">(-2.1%)</span>
             </td>
-            <td data-sort-type="num" data-val="11.6557">
-                <span class="up">+11.66</span><br>
-                <span class="sub-score up">63日 +13.9%</span>
+            <td data-sort-type="num" data-val="11.2321">
+                <span class="up">+11.23</span> <span class="sub-score up">(+14%)</span>
             </td>
-            <td data-sort-type="num" data-val="-6.7747">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score up">距高 -6.8%</span>
+            <td data-sort-type="num" data-val="-6.9654">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score up">-7.0%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-2.8118">-2.81%</td>
             <td data-sort-type="num" data-val="93.0953">93.10%</td>
@@ -1018,30 +989,27 @@
             <td class="text-left" data-sort-type="text" data-val="🚀rs跑贏2800 🔇縮量蓄勢"><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="1" data-signal="0" data-cr10="0" data-clean="0" data-search="01398 工商銀行 內銀">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="1" data-other="0" data-signal="0" data-cr10="0" data-clean="0" data-search="01398 工商銀行 內銀">
             <td class="text-left" data-sort-type="text" data-val="01398 工商銀行">
-                <strong>01398.HK</strong> 工商銀行
+                <strong>01398</strong> 工商銀行
                 <span class="sector-tag">內銀</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="score-pill grade-C">29 分 (C)</span>
+                <span class="score-pill grade-C">29 (C)</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="7.5350">7.53</td>
+            <td data-sort-type="num" data-val="7.5250">7.53</td>
             <td class="down" data-sort-type="num" data-val="-3.4106">-3.41%</td>
-            <td data-sort-type="num" data-val="1.6224">
-                <span>7.41</span><br>
-                <span class="sub-score muted">-1.6%</span>
+            <td data-sort-type="num" data-val="1.4917">
+                <span>7.41</span> <span class="sub-score muted">(-1.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="9.4906">
-                <span class="up">+9.49</span><br>
-                <span class="sub-score up">63日 +12.9%</span>
+            <td data-sort-type="num" data-val="9.1529">
+                <span class="up">+9.15</span> <span class="sub-score up">(+13%)</span>
             </td>
-            <td data-sort-type="num" data-val="-7.8851">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score up">距高 -7.9%</span>
+            <td data-sort-type="num" data-val="-8.0073">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score up">-8.0%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="0.5654">+0.57%</td>
             <td data-sort-type="num" data-val="93.2441">93.24%</td>
@@ -1052,30 +1020,27 @@
             <td class="text-left" data-sort-type="text" data-val="北水淨買 ⚠️異常降權 🚀rs跑贏2800 🔇縮量蓄勢 🔴一對一射倉"><span class="tag-warn">🔴一對一射倉</span><span class="tag-badge">北水淨買</span><span class="tag-badge">⚠️異常降權</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="03988 中國銀行 內銀">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="03988 中國銀行 內銀">
             <td class="text-left" data-sort-type="text" data-val="03988 中國銀行">
-                <strong>03988.HK</strong> 中國銀行
+                <strong>03988</strong> 中國銀行
                 <span class="sector-tag">內銀</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="score-pill grade-C">29 分 (C)</span>
+                <span class="score-pill grade-C">29 (C)</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="5.6600">5.66</td>
+            <td data-sort-type="num" data-val="5.6500">5.65</td>
             <td class="down" data-sort-type="num" data-val="-2.1386">-2.14%</td>
-            <td data-sort-type="num" data-val="0.9395">
-                <span>5.61</span><br>
-                <span class="sub-score muted">-0.9%</span>
+            <td data-sort-type="num" data-val="0.7642">
+                <span>5.61</span> <span class="sub-score muted">(-0.8%)</span>
             </td>
-            <td data-sort-type="num" data-val="6.6900">
-                <span class="up">+6.69</span><br>
-                <span class="sub-score up">63日 +6.8%</span>
+            <td data-sort-type="num" data-val="6.3145">
+                <span class="up">+6.31</span> <span class="sub-score up">(+6%)</span>
             </td>
-            <td data-sort-type="num" data-val="-10.0780">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score up">距高 -10.1%</span>
+            <td data-sort-type="num" data-val="-10.2369">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score up">-10.2%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-35.4865">-35.49%</td>
             <td data-sort-type="num" data-val="89.4569">89.46%</td>
@@ -1086,30 +1051,27 @@
             <td class="text-left" data-sort-type="text" data-val="🚀rs跑贏2800 🔇縮量蓄勢"><span class="tag-neutral">🔄託管調倉</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="00883 中國海洋石油 石油能源">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="00883 中國海洋石油 石油能源">
             <td class="text-left" data-sort-type="text" data-val="00883 中國海洋石油">
-                <strong>00883.HK</strong> 中國海洋石油
+                <strong>00883</strong> 中國海洋石油
                 <span class="sector-tag">石油能源</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="score-pill grade-C">29 分 (C)</span>
+                <span class="score-pill grade-C">29 (C)</span>
             </td>
             <td data-sort-type="num" data-val="29.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="21.5000">21.50</td>
+            <td data-sort-type="num" data-val="21.4800">21.48</td>
             <td class="up" data-sort-type="num" data-val="0.5618">+0.56%</td>
-            <td data-sort-type="num" data-val="2.3512">
-                <span>20.99</span><br>
-                <span class="sub-score muted">-2.4%</span>
+            <td data-sort-type="num" data-val="2.2602">
+                <span>20.99</span> <span class="sub-score muted">(-2.3%)</span>
             </td>
-            <td data-sort-type="num" data-val="1.0890">
-                <span class="up">+1.09</span><br>
-                <span class="sub-score down">63日 -2.3%</span>
+            <td data-sort-type="num" data-val="0.8166">
+                <span class="up">+0.82</span> <span class="sub-score down">(-3%)</span>
             </td>
-            <td data-sort-type="num" data-val="-26.3945">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -26.4%</span>
+            <td data-sort-type="num" data-val="-26.4630">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-26.5%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-7.2069">-7.21%</td>
             <td data-sort-type="num" data-val="93.0259">93.03%</td>
@@ -1120,30 +1082,27 @@
             <td class="text-left" data-sort-type="text" data-val="北水淨買 🚀rs跑贏2800 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="02318 中國平安 保險">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="02318 中國平安 保險">
             <td class="text-left" data-sort-type="text" data-val="02318 中國平安">
-                <strong>02318.HK</strong> 中國平安
+                <strong>02318</strong> 中國平安
                 <span class="sector-tag">保險</span>
             </td>
             <td data-sort-type="num" data-val="26.0000">
-                <span class="score-pill grade-C">26 分 (C)</span>
+                <span class="score-pill grade-C">26 (C)</span>
             </td>
             <td data-sort-type="num" data-val="26.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">6 / 0 / 20</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">6/0/20</span>
             </td>
-            <td data-sort-type="num" data-val="49.6800">49.68</td>
+            <td data-sort-type="num" data-val="49.7800">49.78</td>
             <td class="down" data-sort-type="num" data-val="-1.5296">-1.53%</td>
-            <td data-sort-type="num" data-val="0.8205">
-                <span>49.27</span><br>
-                <span class="sub-score muted">-0.8%</span>
+            <td data-sort-type="num" data-val="1.0197">
+                <span>49.27</span> <span class="sub-score muted">(-1.0%)</span>
             </td>
-            <td data-sort-type="num" data-val="2.4779">
-                <span class="up">+2.48</span><br>
-                <span class="sub-score up">63日 +3.5%</span>
+            <td data-sort-type="num" data-val="2.4997">
+                <span class="up">+2.50</span> <span class="sub-score up">(+4%)</span>
             </td>
-            <td data-sort-type="num" data-val="-29.7929">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -29.8%</span>
+            <td data-sort-type="num" data-val="-29.6516">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-29.7%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-3.0472">-3.05%</td>
             <td data-sort-type="num" data-val="85.3548">85.35%</td>
@@ -1154,30 +1113,27 @@
             <td class="text-left" data-sort-type="text" data-val="北水淨買 🚀rs跑贏2800 🔇縮量蓄勢"><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="00857 中國石油股份 石油能源">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="00857 中國石油股份 石油能源">
             <td class="text-left" data-sort-type="text" data-val="00857 中國石油股份">
-                <strong>00857.HK</strong> 中國石油股份
+                <strong>00857</strong> 中國石油股份
                 <span class="sector-tag">石油能源</span>
             </td>
             <td data-sort-type="num" data-val="26.0000">
-                <span class="score-pill grade-C">26 分 (C)</span>
+                <span class="score-pill grade-C">26 (C)</span>
             </td>
             <td data-sort-type="num" data-val="26.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">1 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">1/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="9.1900">9.19</td>
+            <td data-sort-type="num" data-val="9.1950">9.19</td>
             <td class="down" data-sort-type="num" data-val="-3.9135">-3.91%</td>
-            <td data-sort-type="num" data-val="2.9361">
-                <span>8.92</span><br>
-                <span class="sub-score muted">-2.9%</span>
+            <td data-sort-type="num" data-val="2.9888">
+                <span>8.92</span> <span class="sub-score muted">(-3.0%)</span>
             </td>
-            <td data-sort-type="num" data-val="2.3008">
-                <span class="up">+2.30</span><br>
-                <span class="sub-score up">63日 +2.0%</span>
+            <td data-sort-type="num" data-val="2.1742">
+                <span class="up">+2.17</span> <span class="sub-score up">(+2%)</span>
             </td>
-            <td data-sort-type="num" data-val="-20.2086">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -20.2%</span>
+            <td data-sort-type="num" data-val="-20.1652">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-20.2%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-3.3203">-3.32%</td>
             <td data-sort-type="num" data-val="94.0823">94.08%</td>
@@ -1188,30 +1144,27 @@
             <td class="text-left" data-sort-type="text" data-val="🚀rs跑贏2800 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="00700 騰訊控股 科技">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="00700 騰訊控股 科技">
             <td class="text-left" data-sort-type="text" data-val="00700 騰訊控股">
-                <strong>00700.HK</strong> 騰訊控股
+                <strong>00700</strong> 騰訊控股
                 <span class="sector-tag">科技</span>
             </td>
             <td data-sort-type="num" data-val="26.0000">
-                <span class="score-pill grade-C">26 分 (C)</span>
+                <span class="score-pill grade-C">26 (C)</span>
             </td>
             <td data-sort-type="num" data-val="26.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11 / 0 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">11/0/15</span>
             </td>
-            <td data-sort-type="num" data-val="344.2000">344.20</td>
+            <td data-sort-type="num" data-val="345.2000">345.20</td>
             <td class="up" data-sort-type="num" data-val="2.2235">+2.22%</td>
-            <td data-sort-type="num" data-val="0.7313">
-                <span>341.68</span><br>
-                <span class="sub-score muted">-0.7%</span>
+            <td data-sort-type="num" data-val="1.0188">
+                <span>341.68</span> <span class="sub-score muted">(-1.0%)</span>
             </td>
-            <td data-sort-type="num" data-val="-9.1030">
-                <span class="down">-9.10</span><br>
-                <span class="sub-score down">63日 -11.7%</span>
+            <td data-sort-type="num" data-val="-9.0033">
+                <span class="down">-9.00</span> <span class="sub-score down">(-12%)</span>
             </td>
-            <td data-sort-type="num" data-val="-45.5070">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -45.5%</span>
+            <td data-sort-type="num" data-val="-45.3487">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-45.3%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-1.0739">-1.07%</td>
             <td data-sort-type="num" data-val="89.5948">89.59%</td>
@@ -1222,30 +1175,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 北水淨買 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">北水淨買</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="09618 京東集團-sw 科技">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="09618 京東集團-sw 科技">
             <td class="text-left" data-sort-type="text" data-val="09618 京東集團-sw">
-                <strong>09618.HK</strong> 京東集團-SW
+                <strong>09618</strong> 京東集團-SW
                 <span class="sector-tag">科技</span>
             </td>
             <td data-sort-type="num" data-val="25.0000">
-                <span class="score-pill grade-C">25 分 (C)</span>
+                <span class="score-pill grade-C">25 (C)</span>
             </td>
             <td data-sort-type="num" data-val="25.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="105.6000">105.60</td>
+            <td data-sort-type="num" data-val="105.9000">105.90</td>
             <td class="up" data-sort-type="num" data-val="6.5184">+6.52%</td>
-            <td data-sort-type="num" data-val="1.0653">
-                <span>104.47</span><br>
-                <span class="sub-score muted">-1.1%</span>
+            <td data-sort-type="num" data-val="1.3456">
+                <span>104.47</span> <span class="sub-score muted">(-1.3%)</span>
             </td>
-            <td data-sort-type="num" data-val="6.1880">
-                <span class="up">+6.19</span><br>
-                <span class="sub-score up">63日 +9.2%</span>
+            <td data-sort-type="num" data-val="6.2975">
+                <span class="up">+6.30</span> <span class="sub-score up">(+9%)</span>
             </td>
-            <td data-sort-type="num" data-val="-20.3019">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -20.3%</span>
+            <td data-sort-type="num" data-val="-20.0755">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-20.1%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="0.0158">+0.02%</td>
             <td data-sort-type="num" data-val="94.4388">94.44%</td>
@@ -1256,30 +1206,27 @@
             <td class="text-left" data-sort-type="text" data-val="🚀rs跑贏2800 🔇縮量蓄勢"><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="01810 小米集團 科技">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="01810 小米集團 科技">
             <td class="text-left" data-sort-type="text" data-val="01810 小米集團">
-                <strong>01810.HK</strong> 小米集團
+                <strong>01810</strong> 小米集團
                 <span class="sector-tag">科技</span>
             </td>
             <td data-sort-type="num" data-val="25.0000">
-                <span class="score-pill grade-C">25 分 (C)</span>
+                <span class="score-pill grade-C">25 (C)</span>
             </td>
             <td data-sort-type="num" data-val="25.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="25.1200">25.12</td>
+            <td data-sort-type="num" data-val="25.1800">25.18</td>
             <td class="down" data-sort-type="num" data-val="-0.6547">-0.65%</td>
-            <td data-sort-type="num" data-val="1.6091">
-                <span>24.72</span><br>
-                <span class="sub-score muted">-1.6%</span>
+            <td data-sort-type="num" data-val="1.8435">
+                <span>24.72</span> <span class="sub-score muted">(-1.8%)</span>
             </td>
-            <td data-sort-type="num" data-val="1.5994">
-                <span class="up">+1.60</span><br>
-                <span class="sub-score up">63日 +4.6%</span>
+            <td data-sort-type="num" data-val="1.6588">
+                <span class="up">+1.66</span> <span class="sub-score up">(+5%)</span>
             </td>
-            <td data-sort-type="num" data-val="-42.4381">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -42.4%</span>
+            <td data-sort-type="num" data-val="-42.3006">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-42.3%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-2.6098">-2.61%</td>
             <td data-sort-type="num" data-val="88.0689">88.07%</td>
@@ -1290,30 +1237,27 @@
             <td class="text-left" data-sort-type="text" data-val="🚀rs跑贏2800 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="03690 美團 科技">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="03690 美團 科技">
             <td class="text-left" data-sort-type="text" data-val="03690 美團">
-                <strong>03690.HK</strong> 美團
+                <strong>03690</strong> 美團
                 <span class="sector-tag">科技</span>
             </td>
             <td data-sort-type="num" data-val="25.0000">
-                <span class="score-pill grade-C">25 分 (C)</span>
+                <span class="score-pill grade-C">25 (C)</span>
             </td>
             <td data-sort-type="num" data-val="25.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 25</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/25</span>
             </td>
-            <td data-sort-type="num" data-val="70.0500">70.05</td>
+            <td data-sort-type="num" data-val="70.4000">70.40</td>
             <td class="up" data-sort-type="num" data-val="4.3110">+4.31%</td>
-            <td data-sort-type="num" data-val="0.9972">
-                <span>69.35</span><br>
-                <span class="sub-score muted">-1.0%</span>
+            <td data-sort-type="num" data-val="1.4894">
+                <span>69.35</span> <span class="sub-score muted">(-1.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="0.6748">
-                <span class="up">+0.67</span><br>
-                <span class="sub-score up">63日 +3.6%</span>
+            <td data-sort-type="num" data-val="0.9931">
+                <span class="up">+0.99</span> <span class="sub-score up">(+4%)</span>
             </td>
-            <td data-sort-type="num" data-val="-35.1389">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -35.1%</span>
+            <td data-sort-type="num" data-val="-34.8148">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-34.8%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-1.6291">-1.63%</td>
             <td data-sort-type="num" data-val="86.7070">86.71%</td>
@@ -1324,30 +1268,27 @@
             <td class="text-left" data-sort-type="text" data-val="🚀rs跑贏2800 🔇縮量蓄勢"><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="09868 小鵬汽車-w 新能源車">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="09868 小鵬汽車-w 新能源車">
             <td class="text-left" data-sort-type="text" data-val="09868 小鵬汽車-w">
-                <strong>09868.HK</strong> 小鵬汽車-W
+                <strong>09868</strong> 小鵬汽車-W
                 <span class="sector-tag">新能源車</span>
             </td>
             <td data-sort-type="num" data-val="24.0000">
-                <span class="score-pill grade-C">24 分 (C)</span>
+                <span class="score-pill grade-C">24 (C)</span>
             </td>
             <td data-sort-type="num" data-val="24.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">8 / 6 / 10</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">8/6/10</span>
             </td>
-            <td data-sort-type="num" data-val="35.5200">35.52</td>
+            <td data-sort-type="num" data-val="35.6800">35.68</td>
             <td class="up" data-sort-type="num" data-val="2.8325">+2.83%</td>
-            <td data-sort-type="num" data-val="1.4524">
-                <span>35.00</span><br>
-                <span class="sub-score muted">-1.5%</span>
+            <td data-sort-type="num" data-val="1.8943">
+                <span>35.00</span> <span class="sub-score muted">(-1.9%)</span>
             </td>
-            <td data-sort-type="num" data-val="-3.3010">
-                <span class="down">-3.30</span><br>
-                <span class="sub-score down">63日 -2.2%</span>
+            <td data-sort-type="num" data-val="-3.0422">
+                <span class="down">-3.04</span> <span class="sub-score down">(-2%)</span>
             </td>
-            <td data-sort-type="num" data-val="-58.0142">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -58.0%</span>
+            <td data-sort-type="num" data-val="-57.8251">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-57.8%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="2.3190">+2.32%</td>
             <td data-sort-type="num" data-val="93.3930">93.39%</td>
@@ -1358,30 +1299,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="00388 香港交易所 金融">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="00388 香港交易所 金融">
             <td class="text-left" data-sort-type="text" data-val="00388 香港交易所">
-                <strong>00388.HK</strong> 香港交易所
+                <strong>00388</strong> 香港交易所
                 <span class="sector-tag">金融</span>
             </td>
             <td data-sort-type="num" data-val="23.0000">
-                <span class="score-pill grade-C">23 分 (C)</span>
+                <span class="score-pill grade-C">23 (C)</span>
             </td>
             <td data-sort-type="num" data-val="23.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 6 / 10</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/6/10</span>
             </td>
-            <td data-sort-type="num" data-val="351.4000">351.40</td>
+            <td data-sort-type="num" data-val="352.6000">352.60</td>
             <td class="down" data-sort-type="num" data-val="-0.2744">-0.27%</td>
-            <td data-sort-type="num" data-val="0.7265">
-                <span>348.85</span><br>
-                <span class="sub-score muted">-0.7%</span>
+            <td data-sort-type="num" data-val="1.0644">
+                <span>348.85</span> <span class="sub-score muted">(-1.1%)</span>
             </td>
-            <td data-sort-type="num" data-val="-0.4367">
-                <span class="down">-0.44</span><br>
-                <span class="sub-score down">63日 -0.9%</span>
+            <td data-sort-type="num" data-val="-0.2775">
+                <span class="down">-0.28</span> <span class="sub-score down">(-1%)</span>
             </td>
-            <td data-sort-type="num" data-val="-18.3147">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -18.3%</span>
+            <td data-sort-type="num" data-val="-18.0358">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-18.0%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="2.5337">+2.53%</td>
             <td data-sort-type="num" data-val="82.7947">82.79%</td>
@@ -1392,30 +1330,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="01299 友邦保險 保險">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="01299 友邦保險 保險">
             <td class="text-left" data-sort-type="text" data-val="01299 友邦保險">
-                <strong>01299.HK</strong> 友邦保險
+                <strong>01299</strong> 友邦保險
                 <span class="sector-tag">保險</span>
             </td>
             <td data-sort-type="num" data-val="22.0000">
-                <span class="score-pill grade-C">22 分 (C)</span>
+                <span class="score-pill grade-C">22 (C)</span>
             </td>
             <td data-sort-type="num" data-val="22.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 7 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/7/15</span>
             </td>
-            <td data-sort-type="num" data-val="69.8000">69.80</td>
+            <td data-sort-type="num" data-val="70.0000">70.00</td>
             <td class="down" data-sort-type="num" data-val="-1.5884">-1.59%</td>
-            <td data-sort-type="num" data-val="2.2106">
-                <span>68.26</span><br>
-                <span class="sub-score muted">-2.2%</span>
+            <td data-sort-type="num" data-val="2.4900">
+                <span>68.26</span> <span class="sub-score muted">(-2.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="1.9910">
-                <span class="up">+1.99</span><br>
-                <span class="sub-score up">63日 +1.6%</span>
+            <td data-sort-type="num" data-val="2.0987">
+                <span class="up">+2.10</span> <span class="sub-score up">(+2%)</span>
             </td>
-            <td data-sort-type="num" data-val="-22.3997">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -22.4%</span>
+            <td data-sort-type="num" data-val="-22.1773">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-22.2%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="2.8191">+2.82%</td>
             <td data-sort-type="num" data-val="96.7070">96.71%</td>
@@ -1426,30 +1361,27 @@
             <td class="text-left" data-sort-type="text" data-val="🚀rs跑贏2800"><span class="tag-badge">🚀RS跑贏2800</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="00020 商湯 ai">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="00020 商湯 ai">
             <td class="text-left" data-sort-type="text" data-val="00020 商湯">
-                <strong>00020.HK</strong> 商湯
+                <strong>00020</strong> 商湯
                 <span class="sector-tag">AI</span>
             </td>
             <td data-sort-type="num" data-val="22.0000">
-                <span class="score-pill grade-C">22 分 (C)</span>
+                <span class="score-pill grade-C">22 (C)</span>
             </td>
             <td data-sort-type="num" data-val="22.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 0 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/0/15</span>
             </td>
-            <td data-sort-type="num" data-val="1.0100">1.01</td>
+            <td data-sort-type="num" data-val="1.0150">1.01</td>
             <td class="down" data-sort-type="num" data-val="-1.9417">-1.94%</td>
-            <td data-sort-type="num" data-val="1.4851">
-                <span>0.99</span><br>
-                <span class="sub-score muted">-1.5%</span>
+            <td data-sort-type="num" data-val="1.9704">
+                <span>0.99</span> <span class="sub-score muted">(-2.0%)</span>
             </td>
-            <td data-sort-type="num" data-val="-10.6013">
-                <span class="down">-10.60</span><br>
-                <span class="sub-score down">63日 -8.0%</span>
+            <td data-sort-type="num" data-val="-10.3224">
+                <span class="down">-10.32</span> <span class="sub-score down">(-8%)</span>
             </td>
-            <td data-sort-type="num" data-val="-63.9286">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -63.9%</span>
+            <td data-sort-type="num" data-val="-63.7500">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-63.7%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-2.4624">-2.46%</td>
             <td data-sort-type="num" data-val="79.6086">79.61%</td>
@@ -1460,30 +1392,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="01347 華虹半導體 半導體">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="01347 華虹半導體 半導體">
             <td class="text-left" data-sort-type="text" data-val="01347 華虹半導體">
-                <strong>01347.HK</strong> 華虹半導體
+                <strong>01347</strong> 華虹半導體
                 <span class="sector-tag">半導體</span>
             </td>
             <td data-sort-type="num" data-val="22.0000">
-                <span class="score-pill grade-C">22 分 (C)</span>
+                <span class="score-pill grade-C">22 (C)</span>
             </td>
             <td data-sort-type="num" data-val="22.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 0 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/0/15</span>
             </td>
-            <td data-sort-type="num" data-val="72.7000">72.70</td>
+            <td data-sort-type="num" data-val="73.7500">73.75</td>
             <td class="up" data-sort-type="num" data-val="0.0000">+0.00%</td>
-            <td data-sort-type="num" data-val="0.9106">
-                <span>72.04</span><br>
-                <span class="sub-score muted">-0.9%</span>
+            <td data-sort-type="num" data-val="2.3214">
+                <span>72.04</span> <span class="sub-score muted">(-2.3%)</span>
             </td>
-            <td data-sort-type="num" data-val="-18.5365">
-                <span class="down">-18.54</span><br>
-                <span class="sub-score down">63日 -21.4%</span>
+            <td data-sort-type="num" data-val="-17.5166">
+                <span class="down">-17.52</span> <span class="sub-score down">(-21%)</span>
             </td>
-            <td data-sort-type="num" data-val="-66.8944">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -66.9%</span>
+            <td data-sort-type="num" data-val="-66.4162">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-66.4%</span>
             </td>
             <td class="up" data-sort-type="num" data-val="0.0186">+0.02%</td>
             <td data-sort-type="num" data-val="89.2817">89.28%</td>
@@ -1494,30 +1423,27 @@
             <td class="text-left" data-sort-type="text" data-val="cr10增+0.4% vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">CR10增+0.4%</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="01024 快手-w 科技">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="01024 快手-w 科技">
             <td class="text-left" data-sort-type="text" data-val="01024 快手-w">
-                <strong>01024.HK</strong> 快手-W
+                <strong>01024</strong> 快手-W
                 <span class="sector-tag">科技</span>
             </td>
             <td data-sort-type="num" data-val="22.0000">
-                <span class="score-pill grade-C">22 分 (C)</span>
+                <span class="score-pill grade-C">22 (C)</span>
             </td>
             <td data-sort-type="num" data-val="22.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 0 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/0/15</span>
             </td>
-            <td data-sort-type="num" data-val="21.2800">21.28</td>
+            <td data-sort-type="num" data-val="21.3800">21.38</td>
             <td class="up" data-sort-type="num" data-val="0.1910">+0.19%</td>
-            <td data-sort-type="num" data-val="0.5935">
-                <span>21.15</span><br>
-                <span class="sub-score muted">-0.6%</span>
+            <td data-sort-type="num" data-val="1.0585">
+                <span>21.15</span> <span class="sub-score muted">(-1.1%)</span>
             </td>
-            <td data-sort-type="num" data-val="-23.1839">
-                <span class="down">-23.18</span><br>
-                <span class="sub-score down">63日 -18.7%</span>
+            <td data-sort-type="num" data-val="-22.9631">
+                <span class="down">-22.96</span> <span class="sub-score down">(-19%)</span>
             </td>
-            <td data-sort-type="num" data-val="-74.5947">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -74.6%</span>
+            <td data-sort-type="num" data-val="-74.4753">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-74.5%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-0.2385">-0.24%</td>
             <td data-sort-type="num" data-val="87.3902">87.39%</td>
@@ -1528,30 +1454,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">散戶減持</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="09992 泡泡瑪特 潮玩消費">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="09992 泡泡瑪特 潮玩消費">
             <td class="text-left" data-sort-type="text" data-val="09992 泡泡瑪特">
-                <strong>09992.HK</strong> 泡泡瑪特
+                <strong>09992</strong> 泡泡瑪特
                 <span class="sector-tag">潮玩消費</span>
             </td>
             <td data-sort-type="num" data-val="19.0000">
-                <span class="score-pill grade-C">19 分 (C)</span>
+                <span class="score-pill grade-C">19 (C)</span>
             </td>
             <td data-sort-type="num" data-val="19.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/15</span>
             </td>
-            <td data-sort-type="num" data-val="136.1000">136.10</td>
+            <td data-sort-type="num" data-val="136.5000">136.50</td>
             <td class="up" data-sort-type="num" data-val="0.9070">+0.91%</td>
-            <td data-sort-type="num" data-val="1.0849">
-                <span>134.62</span><br>
-                <span class="sub-score muted">-1.1%</span>
+            <td data-sort-type="num" data-val="1.3747">
+                <span>134.62</span> <span class="sub-score muted">(-1.4%)</span>
             </td>
-            <td data-sort-type="num" data-val="0.8555">
-                <span class="up">+0.86</span><br>
-                <span class="sub-score down">63日 -0.7%</span>
+            <td data-sort-type="num" data-val="0.9693">
+                <span class="up">+0.97</span> <span class="sub-score down">(-1%)</span>
             </td>
-            <td data-sort-type="num" data-val="-49.4852">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -49.5%</span>
+            <td data-sort-type="num" data-val="-49.3367">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-49.3%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-0.8769">-0.88%</td>
             <td data-sort-type="num" data-val="93.5812">93.58%</td>
@@ -1562,30 +1485,27 @@
             <td class="text-left" data-sort-type="text" data-val="北水淨買 🚀rs跑贏2800"><span class="tag-neutral">🔄託管調倉</span><span class="tag-badge">北水淨買</span><span class="tag-badge">🚀RS跑贏2800</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="02899 紫金礦業 黃金資源">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="02899 紫金礦業 黃金資源">
             <td class="text-left" data-sort-type="text" data-val="02899 紫金礦業">
-                <strong>02899.HK</strong> 紫金礦業
+                <strong>02899</strong> 紫金礦業
                 <span class="sector-tag">黃金資源</span>
             </td>
             <td data-sort-type="num" data-val="19.0000">
-                <span class="score-pill grade-C">19 分 (C)</span>
+                <span class="score-pill grade-C">19 (C)</span>
             </td>
             <td data-sort-type="num" data-val="19.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/15</span>
             </td>
-            <td data-sort-type="num" data-val="24.6000">24.60</td>
+            <td data-sort-type="num" data-val="24.7800">24.78</td>
             <td class="up" data-sort-type="num" data-val="0.9479">+0.95%</td>
-            <td data-sort-type="num" data-val="2.1179">
-                <span>24.08</span><br>
-                <span class="sub-score muted">-2.1%</span>
+            <td data-sort-type="num" data-val="2.8289">
+                <span>24.08</span> <span class="sub-score muted">(-2.8%)</span>
             </td>
-            <td data-sort-type="num" data-val="-13.7150">
-                <span class="down">-13.72</span><br>
-                <span class="sub-score down">63日 -16.3%</span>
+            <td data-sort-type="num" data-val="-13.2437">
+                <span class="down">-13.24</span> <span class="sub-score down">(-16%)</span>
             </td>
-            <td data-sort-type="num" data-val="-46.1223">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -46.1%</span>
+            <td data-sort-type="num" data-val="-45.7281">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-45.7%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-3.4177">-3.42%</td>
             <td data-sort-type="num" data-val="90.6305">90.63%</td>
@@ -1596,30 +1516,27 @@
             <td class="text-left" data-sort-type="text" data-val="北水淨買 vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">北水淨買</span><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="00175 吉利汽車 汽車">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="00175 吉利汽車 汽車">
             <td class="text-left" data-sort-type="text" data-val="00175 吉利汽車">
-                <strong>00175.HK</strong> 吉利汽車
+                <strong>00175</strong> 吉利汽車
                 <span class="sector-tag">汽車</span>
             </td>
             <td data-sort-type="num" data-val="18.0000">
-                <span class="score-pill grade-C">18 分 (C)</span>
+                <span class="score-pill grade-C">18 (C)</span>
             </td>
             <td data-sort-type="num" data-val="18.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 18</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/18</span>
             </td>
-            <td data-sort-type="num" data-val="14.4700">14.47</td>
+            <td data-sort-type="num" data-val="14.5100">14.51</td>
             <td class="up" data-sort-type="num" data-val="3.1173">+3.12%</td>
-            <td data-sort-type="num" data-val="2.7004">
-                <span>14.08</span><br>
-                <span class="sub-score muted">-2.7%</span>
+            <td data-sort-type="num" data-val="2.9686">
+                <span>14.08</span> <span class="sub-score muted">(-3.0%)</span>
             </td>
-            <td data-sort-type="num" data-val="1.3078">
-                <span class="up">+1.31</span><br>
-                <span class="sub-score down">63日 -0.5%</span>
+            <td data-sort-type="num" data-val="1.4046">
+                <span class="up">+1.40</span> <span class="sub-score down">(-0%)</span>
             </td>
-            <td data-sort-type="num" data-val="-42.0257">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -42.0%</span>
+            <td data-sort-type="num" data-val="-41.8655">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-41.9%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-5.8615">-5.86%</td>
             <td data-sort-type="num" data-val="89.8003">89.80%</td>
@@ -1630,30 +1547,27 @@
             <td class="text-left" data-sort-type="text" data-val="🚀rs跑贏2800 逼近前高蓄勢"><span class="tag-badge">🚀RS跑贏2800</span><span class="tag-badge">逼近前高蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="09660 地平線機器人 ai/智駕">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="09660 地平線機器人 ai/智駕">
             <td class="text-left" data-sort-type="text" data-val="09660 地平線機器人">
-                <strong>09660.HK</strong> 地平線機器人
+                <strong>09660</strong> 地平線機器人
                 <span class="sector-tag">AI/智駕</span>
             </td>
             <td data-sort-type="num" data-val="17.0000">
-                <span class="score-pill grade-C">17 分 (C)</span>
+                <span class="score-pill grade-C">17 (C)</span>
             </td>
             <td data-sort-type="num" data-val="17.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7 / 0 / 10</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">7/0/10</span>
             </td>
-            <td data-sort-type="num" data-val="3.3750">3.38</td>
+            <td data-sort-type="num" data-val="3.4100">3.41</td>
             <td class="up" data-sort-type="num" data-val="7.8689">+7.87%</td>
-            <td data-sort-type="num" data-val="1.0896">
-                <span>3.34</span><br>
-                <span class="sub-score muted">-1.1%</span>
+            <td data-sort-type="num" data-val="2.1048">
+                <span>3.34</span> <span class="sub-score muted">(-2.1%)</span>
             </td>
-            <td data-sort-type="num" data-val="-9.1054">
-                <span class="down">-9.11</span><br>
-                <span class="sub-score down">63日 -8.0%</span>
+            <td data-sort-type="num" data-val="-8.3346">
+                <span class="down">-8.33</span> <span class="sub-score down">(-7%)</span>
             </td>
-            <td data-sort-type="num" data-val="-65.5612">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -65.6%</span>
+            <td data-sort-type="num" data-val="-65.2041">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-65.2%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-0.9061">-0.91%</td>
             <td data-sort-type="num" data-val="81.4329">81.43%</td>
@@ -1664,30 +1578,27 @@
             <td class="text-left" data-sort-type="text" data-val="散戶減持 🔇縮量蓄勢"><span class="tag-neutral">🔄託管調倉</span><span class="tag-badge">散戶減持</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="09988 阿里巴巴 科技">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="09988 阿里巴巴 科技">
             <td class="text-left" data-sort-type="text" data-val="09988 阿里巴巴">
-                <strong>09988.HK</strong> 阿里巴巴
+                <strong>09988</strong> 阿里巴巴
                 <span class="sector-tag">科技</span>
             </td>
             <td data-sort-type="num" data-val="15.0000">
-                <span class="score-pill grade-C">15 分 (C)</span>
+                <span class="score-pill grade-C">15 (C)</span>
             </td>
             <td data-sort-type="num" data-val="15.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 15</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/15</span>
             </td>
-            <td data-sort-type="num" data-val="83.5500">83.55</td>
+            <td data-sort-type="num" data-val="83.9000">83.90</td>
             <td class="down" data-sort-type="num" data-val="-1.0441">-1.04%</td>
-            <td data-sort-type="num" data-val="1.1550">
-                <span>82.58</span><br>
-                <span class="sub-score muted">-1.2%</span>
+            <td data-sort-type="num" data-val="1.5673">
+                <span>82.58</span> <span class="sub-score muted">(-1.6%)</span>
             </td>
-            <td data-sort-type="num" data-val="-12.4639">
-                <span class="down">-12.46</span><br>
-                <span class="sub-score down">63日 -12.2%</span>
+            <td data-sort-type="num" data-val="-12.2567">
+                <span class="down">-12.26</span> <span class="sub-score down">(-12%)</span>
             </td>
-            <td data-sort-type="num" data-val="-51.9841">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -52.0%</span>
+            <td data-sort-type="num" data-val="-51.7829">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-51.8%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-7.4364">-7.44%</td>
             <td data-sort-type="num" data-val="90.5216">90.52%</td>
@@ -1698,30 +1609,27 @@
             <td class="text-left" data-sort-type="text" data-val="vcp波動收縮 🔇縮量蓄勢"><span class="tag-badge">VCP波動收縮</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="01109 華潤置地 內房">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="01109 華潤置地 內房">
             <td class="text-left" data-sort-type="text" data-val="01109 華潤置地">
-                <strong>01109.HK</strong> 華潤置地
+                <strong>01109</strong> 華潤置地
                 <span class="sector-tag">內房</span>
             </td>
             <td data-sort-type="num" data-val="14.0000">
-                <span class="score-pill grade-C">14 分 (C)</span>
+                <span class="score-pill grade-C">14 (C)</span>
             </td>
             <td data-sort-type="num" data-val="14.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 10</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/10</span>
             </td>
-            <td data-sort-type="num" data-val="27.6400">27.64</td>
+            <td data-sort-type="num" data-val="27.7000">27.70</td>
             <td class="down" data-sort-type="num" data-val="-6.5142">-6.51%</td>
-            <td data-sort-type="num" data-val="2.2279">
-                <span>27.02</span><br>
-                <span class="sub-score muted">-2.2%</span>
+            <td data-sort-type="num" data-val="2.4397">
+                <span>27.02</span> <span class="sub-score muted">(-2.4%)</span>
             </td>
-            <td data-sort-type="num" data-val="-1.0648">
-                <span class="down">-1.06</span><br>
-                <span class="sub-score up">63日 +6.9%</span>
+            <td data-sort-type="num" data-val="-1.0283">
+                <span class="down">-1.03</span> <span class="sub-score up">(+7%)</span>
             </td>
-            <td data-sort-type="num" data-val="-28.0119">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -28.0%</span>
+            <td data-sort-type="num" data-val="-27.8557">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-27.9%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-3.2500">-3.25%</td>
             <td data-sort-type="num" data-val="95.7408">95.74%</td>
@@ -1732,30 +1640,27 @@
             <td class="text-left" data-sort-type="text" data-val="北水淨買"><span class="tag-badge">北水淨買</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="00981 中芯國際 半導體">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="00981 中芯國際 半導體">
             <td class="text-left" data-sort-type="text" data-val="00981 中芯國際">
-                <strong>00981.HK</strong> 中芯國際
+                <strong>00981</strong> 中芯國際
                 <span class="sector-tag">半導體</span>
             </td>
             <td data-sort-type="num" data-val="13.0000">
-                <span class="score-pill grade-C">13 分 (C)</span>
+                <span class="score-pill grade-C">13 (C)</span>
             </td>
             <td data-sort-type="num" data-val="13.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">3 / 0 / 10</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">3/0/10</span>
             </td>
-            <td data-sort-type="num" data-val="50.5000">50.50</td>
+            <td data-sort-type="num" data-val="50.9000">50.90</td>
             <td class="down" data-sort-type="num" data-val="-3.4742">-3.47%</td>
-            <td data-sort-type="num" data-val="1.7216">
-                <span>49.63</span><br>
-                <span class="sub-score muted">-1.7%</span>
+            <td data-sort-type="num" data-val="2.4939">
+                <span>49.63</span> <span class="sub-score muted">(-2.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="-5.0331">
-                <span class="down">-5.03</span><br>
-                <span class="sub-score down">63日 -7.0%</span>
+            <td data-sort-type="num" data-val="-4.4582">
+                <span class="down">-4.46</span> <span class="sub-score down">(-7%)</span>
             </td>
-            <td data-sort-type="num" data-val="-45.6989">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -45.7%</span>
+            <td data-sort-type="num" data-val="-45.2688">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-45.3%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-2.8921">-2.89%</td>
             <td data-sort-type="num" data-val="81.2770">81.28%</td>
@@ -1766,30 +1671,58 @@
             <td class="text-left" data-sort-type="text" data-val="🔇縮量蓄勢"><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="00688 中國海外發展 內房">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="01818 招金礦業 黃金">
+            <td class="text-left" data-sort-type="text" data-val="01818 招金礦業">
+                <strong>01818</strong> 招金礦業
+                <span class="sector-tag">黃金</span>
+            </td>
+            <td data-sort-type="num" data-val="12.0000">
+                <span class="score-pill grade-C">12 (C)</span>
+            </td>
+            <td data-sort-type="num" data-val="12.0000">
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/8</span>
+            </td>
+            <td data-sort-type="num" data-val="16.4000">16.40</td>
+            <td class="up" data-sort-type="num" data-val="1.7413">+1.74%</td>
+            <td data-sort-type="num" data-val="4.3223">
+                <span>15.69</span> <span class="sub-score muted">(-4.3%)</span>
+            </td>
+            <td data-sort-type="num" data-val="-5.9416">
+                <span class="down">-5.94</span> <span class="sub-score down">(-9%)</span>
+            </td>
+            <td data-sort-type="num" data-val="-61.0808">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-61.1%</span>
+            </td>
+            <td class="down" data-sort-type="num" data-val="-4.5219">-4.52%</td>
+            <td data-sort-type="num" data-val="94.3915">94.39%</td>
+            <td class="down" data-sort-type="num" data-val="-0.1167">-0.12%</td>
+            <td class="down" data-sort-type="num" data-val="-13165912">-13,165,912</td>
+            <td class="up" data-sort-type="num" data-val="9222757">+9,222,757</td>
+            <td class="up" data-sort-type="num" data-val="617882">+617,882</td>
+            <td class="text-left" data-sort-type="text" data-val="北水淨買 逼近前高蓄勢"><span class="tag-badge">北水淨買</span><span class="tag-badge">逼近前高蓄勢</span></td>
+        </tr>
+        
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="00688 中國海外發展 內房">
             <td class="text-left" data-sort-type="text" data-val="00688 中國海外發展">
-                <strong>00688.HK</strong> 中國海外發展
+                <strong>00688</strong> 中國海外發展
                 <span class="sector-tag">內房</span>
             </td>
             <td data-sort-type="num" data-val="10.0000">
-                <span class="score-pill grade-C">10 分 (C)</span>
+                <span class="score-pill grade-C">10 (C)</span>
             </td>
             <td data-sort-type="num" data-val="10.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 10</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/10</span>
             </td>
-            <td data-sort-type="num" data-val="11.0500">11.05</td>
+            <td data-sort-type="num" data-val="11.0600">11.06</td>
             <td class="up" data-sort-type="num" data-val="0.1813">+0.18%</td>
-            <td data-sort-type="num" data-val="1.2204">
-                <span>10.92</span><br>
-                <span class="sub-score muted">-1.2%</span>
+            <td data-sort-type="num" data-val="1.3097">
+                <span>10.92</span> <span class="sub-score muted">(-1.3%)</span>
             </td>
-            <td data-sort-type="num" data-val="-3.6227">
-                <span class="down">-3.62</span><br>
-                <span class="sub-score up">63日 +2.8%</span>
+            <td data-sort-type="num" data-val="-3.7077">
+                <span class="down">-3.71</span> <span class="sub-score up">(+3%)</span>
             </td>
-            <td data-sort-type="num" data-val="-31.1904">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -31.2%</span>
+            <td data-sort-type="num" data-val="-31.1281">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-31.1%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-2.7406">-2.74%</td>
             <td data-sort-type="num" data-val="94.1152">94.12%</td>
@@ -1800,64 +1733,27 @@
             <td class="text-left" data-sort-type="text" data-val=""><span class="muted">-</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="01818 招金礦業 黃金">
-            <td class="text-left" data-sort-type="text" data-val="01818 招金礦業">
-                <strong>01818.HK</strong> 招金礦業
-                <span class="sector-tag">黃金</span>
-            </td>
-            <td data-sort-type="num" data-val="9.0000">
-                <span class="score-pill grade-C">9 分 (C)</span>
-            </td>
-            <td data-sort-type="num" data-val="9.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 5</span>
-            </td>
-            <td data-sort-type="num" data-val="16.2900">16.29</td>
-            <td class="up" data-sort-type="num" data-val="1.7413">+1.74%</td>
-            <td data-sort-type="num" data-val="3.6762">
-                <span>15.69</span><br>
-                <span class="sub-score muted">-3.7%</span>
-            </td>
-            <td data-sort-type="num" data-val="-6.4003">
-                <span class="down">-6.40</span><br>
-                <span class="sub-score down">63日 -9.8%</span>
-            </td>
-            <td data-sort-type="num" data-val="-61.3419">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -61.3%</span>
-            </td>
-            <td class="down" data-sort-type="num" data-val="-4.5219">-4.52%</td>
-            <td data-sort-type="num" data-val="94.3915">94.39%</td>
-            <td class="down" data-sort-type="num" data-val="-0.1167">-0.12%</td>
-            <td class="down" data-sort-type="num" data-val="-13165912">-13,165,912</td>
-            <td class="up" data-sort-type="num" data-val="9222757">+9,222,757</td>
-            <td class="up" data-sort-type="num" data-val="617882">+617,882</td>
-            <td class="text-left" data-sort-type="text" data-val="北水淨買"><span class="tag-badge">北水淨買</span></td>
-        </tr>
-        
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="02628 中國人壽 保險">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="02628 中國人壽 保險">
             <td class="text-left" data-sort-type="text" data-val="02628 中國人壽">
-                <strong>02628.HK</strong> 中國人壽
+                <strong>02628</strong> 中國人壽
                 <span class="sector-tag">保險</span>
             </td>
             <td data-sort-type="num" data-val="9.0000">
-                <span class="score-pill grade-C">9 分 (C)</span>
+                <span class="score-pill grade-C">9 (C)</span>
             </td>
             <td data-sort-type="num" data-val="9.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 5</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/5</span>
             </td>
-            <td data-sort-type="num" data-val="21.6000">21.60</td>
+            <td data-sort-type="num" data-val="21.8200">21.82</td>
             <td class="down" data-sort-type="num" data-val="-0.8658">-0.87%</td>
-            <td data-sort-type="num" data-val="1.6056">
-                <span>21.25</span><br>
-                <span class="sub-score muted">-1.6%</span>
+            <td data-sort-type="num" data-val="2.5976">
+                <span>21.25</span> <span class="sub-score muted">(-2.6%)</span>
             </td>
-            <td data-sort-type="num" data-val="-9.2799">
-                <span class="down">-9.28</span><br>
-                <span class="sub-score down">63日 -14.4%</span>
+            <td data-sort-type="num" data-val="-8.5272">
+                <span class="down">-8.53</span> <span class="sub-score down">(-14%)</span>
             </td>
-            <td data-sort-type="num" data-val="-37.7388">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -37.7%</span>
+            <td data-sort-type="num" data-val="-37.1046">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-37.1%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-8.5595">-8.56%</td>
             <td data-sort-type="num" data-val="89.1372">89.14%</td>
@@ -1868,30 +1764,27 @@
             <td class="text-left" data-sort-type="text" data-val="北水淨買 🔇縮量蓄勢"><span class="tag-badge">北水淨買</span><span class="tag-badge">🔇縮量蓄勢</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="09888 百度集團-sw 科技">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="09888 百度集團-sw 科技">
             <td class="text-left" data-sort-type="text" data-val="09888 百度集團-sw">
-                <strong>09888.HK</strong> 百度集團-SW
+                <strong>09888</strong> 百度集團-SW
                 <span class="sector-tag">科技</span>
             </td>
             <td data-sort-type="num" data-val="9.0000">
-                <span class="score-pill grade-C">9 分 (C)</span>
+                <span class="score-pill grade-C">9 (C)</span>
             </td>
             <td data-sort-type="num" data-val="9.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4 / 0 / 5</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">4/0/5</span>
             </td>
-            <td data-sort-type="num" data-val="62.6000">62.60</td>
+            <td data-sort-type="num" data-val="62.9500">62.95</td>
             <td class="down" data-sort-type="num" data-val="-2.2568">-2.26%</td>
-            <td data-sort-type="num" data-val="0.9768">
-                <span>61.99</span><br>
-                <span class="sub-score muted">-1.0%</span>
+            <td data-sort-type="num" data-val="1.5274">
+                <span>61.99</span> <span class="sub-score muted">(-1.5%)</span>
             </td>
-            <td data-sort-type="num" data-val="-17.8246">
-                <span class="down">-17.82</span><br>
-                <span class="sub-score down">63日 -19.7%</span>
+            <td data-sort-type="num" data-val="-17.5159">
+                <span class="down">-17.52</span> <span class="sub-score down">(-20%)</span>
             </td>
-            <td data-sort-type="num" data-val="-61.1663">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -61.2%</span>
+            <td data-sort-type="num" data-val="-60.9491">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-60.9%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-4.6500">-4.65%</td>
             <td data-sort-type="num" data-val="92.9829">92.98%</td>
@@ -1902,30 +1795,27 @@
             <td class="text-left" data-sort-type="text" data-val="北水淨買"><span class="tag-badge">北水淨買</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="02600 中國鋁業 有色金屬">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="02600 中國鋁業 有色金屬">
             <td class="text-left" data-sort-type="text" data-val="02600 中國鋁業">
-                <strong>02600.HK</strong> 中國鋁業
+                <strong>02600</strong> 中國鋁業
                 <span class="sector-tag">有色金屬</span>
             </td>
             <td data-sort-type="num" data-val="8.0000">
-                <span class="score-pill grade-C">8 分 (C)</span>
+                <span class="score-pill grade-C">8 (C)</span>
             </td>
             <td data-sort-type="num" data-val="8.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">3 / 0 / 5</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">3/0/5</span>
             </td>
-            <td data-sort-type="num" data-val="5.7850">5.78</td>
+            <td data-sort-type="num" data-val="5.8100">5.81</td>
             <td class="down" data-sort-type="num" data-val="-5.3514">-5.35%</td>
-            <td data-sort-type="num" data-val="2.1340">
-                <span>5.66</span><br>
-                <span class="sub-score muted">-2.1%</span>
+            <td data-sort-type="num" data-val="2.5551">
+                <span>5.66</span> <span class="sub-score muted">(-2.6%)</span>
             </td>
-            <td data-sort-type="num" data-val="-14.8391">
-                <span class="down">-14.84</span><br>
-                <span class="sub-score down">63日 -17.8%</span>
+            <td data-sort-type="num" data-val="-14.6263">
+                <span class="down">-14.63</span> <span class="sub-score down">(-18%)</span>
             </td>
-            <td data-sort-type="num" data-val="-60.5810">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -60.6%</span>
+            <td data-sort-type="num" data-val="-60.4106">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-60.4%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-0.4498">-0.45%</td>
             <td data-sort-type="num" data-val="88.3308">88.33%</td>
@@ -1936,30 +1826,27 @@
             <td class="text-left" data-sort-type="text" data-val="vcp波動收縮"><span class="tag-badge">VCP波動收縮</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="0" data-clean="1" data-search="01211 比亞迪股份 新能源車">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="0" data-clean="1" data-search="01211 比亞迪股份 新能源車">
             <td class="text-left" data-sort-type="text" data-val="01211 比亞迪股份">
-                <strong>01211.HK</strong> 比亞迪股份
+                <strong>01211</strong> 比亞迪股份
                 <span class="sector-tag">新能源車</span>
             </td>
             <td data-sort-type="num" data-val="5.0000">
-                <span class="score-pill grade-C">5 分 (C)</span>
+                <span class="score-pill grade-C">5 (C)</span>
             </td>
             <td data-sort-type="num" data-val="5.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 5</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/5</span>
             </td>
-            <td data-sort-type="num" data-val="57.5000">57.50</td>
+            <td data-sort-type="num" data-val="57.7000">57.70</td>
             <td class="down" data-sort-type="num" data-val="-0.9857">-0.99%</td>
-            <td data-sort-type="num" data-val="1.5383">
-                <span>56.62</span><br>
-                <span class="sub-score muted">-1.5%</span>
+            <td data-sort-type="num" data-val="1.8795">
+                <span>56.62</span> <span class="sub-score muted">(-1.9%)</span>
             </td>
-            <td data-sort-type="num" data-val="-17.1311">
-                <span class="down">-17.13</span><br>
-                <span class="sub-score down">63日 -17.4%</span>
+            <td data-sort-type="num" data-val="-16.9932">
+                <span class="down">-16.99</span> <span class="sub-score down">(-17%)</span>
             </td>
-            <td data-sort-type="num" data-val="-49.0525">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -49.1%</span>
+            <td data-sort-type="num" data-val="-48.8753">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-48.9%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-4.3727">-4.37%</td>
             <td data-sort-type="num" data-val="88.0181">88.02%</td>
@@ -1970,30 +1857,27 @@
             <td class="text-left" data-sort-type="text" data-val=""><span class="muted">-</span></td>
         </tr>
         
-        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-signal="0" data-cr10="1" data-clean="1" data-search="00762 中國聯通 電訊">
+        <tr data-rssetup="0" data-resonance="0" data-sa="0" data-warn="0" data-other="1" data-signal="0" data-cr10="1" data-clean="1" data-search="00762 中國聯通 電訊">
             <td class="text-left" data-sort-type="text" data-val="00762 中國聯通">
-                <strong>00762.HK</strong> 中國聯通
+                <strong>00762</strong> 中國聯通
                 <span class="sector-tag">電訊</span>
             </td>
             <td data-sort-type="num" data-val="1.0000">
-                <span class="score-pill grade-C">1 分 (C)</span>
+                <span class="score-pill grade-C">1 (C)</span>
             </td>
             <td data-sort-type="num" data-val="1.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">1 / 0 / 0</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">1/0/0</span>
             </td>
-            <td data-sort-type="num" data-val="5.1450">5.14</td>
+            <td data-sort-type="num" data-val="5.1550">5.16</td>
             <td class="down" data-sort-type="num" data-val="-3.7807">-3.78%</td>
-            <td data-sort-type="num" data-val="2.2405">
-                <span>5.03</span><br>
-                <span class="sub-score muted">-2.2%</span>
+            <td data-sort-type="num" data-val="2.4302">
+                <span>5.03</span> <span class="sub-score muted">(-2.4%)</span>
             </td>
-            <td data-sort-type="num" data-val="-0.7864">
-                <span class="down">-0.79</span><br>
-                <span class="sub-score down">63日 -1.6%</span>
+            <td data-sort-type="num" data-val="-0.7721">
+                <span class="down">-0.77</span> <span class="sub-score down">(-2%)</span>
             </td>
-            <td data-sort-type="num" data-val="-41.4391">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -41.4%</span>
+            <td data-sort-type="num" data-val="-41.3253">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-41.3%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-10.7341">-10.73%</td>
             <td data-sort-type="num" data-val="83.8842">83.88%</td>
@@ -2004,30 +1888,27 @@
             <td class="text-left" data-sort-type="text" data-val=""><span class="muted">-</span></td>
         </tr>
         
-        <tr class="row-rejected" data-rssetup="0" data-resonance="0" data-sa="0" data-warn="1" data-signal="0" data-cr10="1" data-clean="0" data-search="00697 首程控股 機械人">
+        <tr class="row-rejected" data-rssetup="0" data-resonance="0" data-sa="0" data-warn="1" data-other="0" data-signal="0" data-cr10="1" data-clean="0" data-search="00697 首程控股 機械人">
             <td class="text-left" data-sort-type="text" data-val="00697 首程控股">
-                <strong>00697.HK</strong> 首程控股
+                <strong>00697</strong> 首程控股
                 <span class="sector-tag">機械人</span>
             </td>
             <td data-sort-type="num" data-val="0.0000">
-                <span class="score-pill grade-REJECT">0 分 (REJECT)</span>
+                <span class="score-pill grade-REJECT">0 (REJECT)</span>
             </td>
             <td data-sort-type="num" data-val="0.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 0</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/0</span>
             </td>
-            <td data-sort-type="num" data-val="1.3450">1.35</td>
+            <td data-sort-type="num" data-val="1.3500">1.35</td>
             <td class="up" data-sort-type="num" data-val="3.5726">+3.57%</td>
-            <td data-sort-type="num" data-val="1.9796">
-                <span>1.32</span><br>
-                <span class="sub-score muted">-2.0%</span>
+            <td data-sort-type="num" data-val="2.3426">
+                <span>1.32</span> <span class="sub-score muted">(-2.3%)</span>
             </td>
-            <td data-sort-type="num" data-val="10.6497">
-                <span class="up">+10.65</span><br>
-                <span class="sub-score up">63日 +14.7%</span>
+            <td data-sort-type="num" data-val="10.8594">
+                <span class="up">+10.86</span> <span class="sub-score up">(+15%)</span>
             </td>
-            <td data-sort-type="num" data-val="-41.2620">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -41.3%</span>
+            <td data-sort-type="num" data-val="-41.0437">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-41.0%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-10.5017">-10.50%</td>
             <td data-sort-type="num" data-val="77.7712">77.77%</td>
@@ -2035,67 +1916,30 @@
             <td class="down" data-sort-type="num" data-val="-3946640">-3,946,640</td>
             <td class="down" data-sort-type="num" data-val="-4934000">-4,934,000</td>
             <td class="down" data-sort-type="num" data-val="-6527000">-6,527,000</td>
-            <td class="text-left" data-sort-type="text" data-val="🚫未過硬門檻 成交額不足"><span class="tag-warn">🚫 成交額不足</span><span class="tag-neutral">🔄託管調倉</span><span class="tag-badge">🚫未過硬門檻</span></td>
+            <td class="text-left" data-sort-type="text" data-val="🚫未過硬門檻 成交額不足"><span class="tag-warn">🚫成交額不足</span><span class="tag-neutral">🔄託管調倉</span><span class="tag-badge">🚫未過硬門檻</span></td>
         </tr>
         
-        <tr class="row-rejected" data-rssetup="0" data-resonance="0" data-sa="0" data-warn="1" data-signal="0" data-cr10="1" data-clean="0" data-search="09880 優必選 機械人">
-            <td class="text-left" data-sort-type="text" data-val="09880 優必選">
-                <strong>09880.HK</strong> 優必選
-                <span class="sector-tag">機械人</span>
-            </td>
-            <td data-sort-type="num" data-val="0.0000">
-                <span class="score-pill grade-REJECT">0 分 (REJECT)</span>
-            </td>
-            <td data-sort-type="num" data-val="0.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 0</span>
-            </td>
-            <td data-sort-type="num" data-val="71.6500">71.65</td>
-            <td class="down" data-sort-type="num" data-val="-0.2381">-0.24%</td>
-            <td data-sort-type="num" data-val="8.1378">
-                <span>65.82</span><br>
-                <span class="sub-score down">-8.1%</span>
-            </td>
-            <td data-sort-type="num" data-val="5.8661">
-                <span class="up">+5.87</span><br>
-                <span class="sub-score up">63日 +3.3%</span>
-            </td>
-            <td data-sort-type="num" data-val="-54.1880">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -54.2%</span>
-            </td>
-            <td class="up" data-sort-type="num" data-val="2.2852">+2.29%</td>
-            <td data-sort-type="num" data-val="90.7890">90.79%</td>
-            <td class="up" data-sort-type="num" data-val="0.1886">+0.19%</td>
-            <td class="down" data-sort-type="num" data-val="-7229251">-7,229,251</td>
-            <td class="up" data-sort-type="num" data-val="8358784">+8,358,784</td>
-            <td class="down" data-sort-type="num" data-val="-759706">-759,706</td>
-            <td class="text-left" data-sort-type="text" data-val="🚫未過硬門檻 突破量能不足"><span class="tag-warn">🚫 突破量能不足</span><span class="tag-badge">🚫未過硬門檻</span></td>
-        </tr>
-        
-        <tr class="row-rejected" data-rssetup="0" data-resonance="0" data-sa="0" data-warn="1" data-signal="0" data-cr10="1" data-clean="0" data-search="01686 新意網集團 算力基建">
+        <tr class="row-rejected" data-rssetup="0" data-resonance="0" data-sa="0" data-warn="1" data-other="0" data-signal="0" data-cr10="1" data-clean="0" data-search="01686 新意網集團 算力基建">
             <td class="text-left" data-sort-type="text" data-val="01686 新意網集團">
-                <strong>01686.HK</strong> 新意網集團
+                <strong>01686</strong> 新意網集團
                 <span class="sector-tag">算力基建</span>
             </td>
             <td data-sort-type="num" data-val="0.0000">
-                <span class="score-pill grade-REJECT">0 分 (REJECT)</span>
+                <span class="score-pill grade-REJECT">0 (REJECT)</span>
             </td>
             <td data-sort-type="num" data-val="0.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 0</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/0</span>
             </td>
-            <td data-sort-type="num" data-val="4.0700">4.07</td>
+            <td data-sort-type="num" data-val="4.0750">4.07</td>
             <td class="up" data-sort-type="num" data-val="0.4808">+0.48%</td>
-            <td data-sort-type="num" data-val="2.2113">
-                <span>3.98</span><br>
-                <span class="sub-score muted">-2.2%</span>
+            <td data-sort-type="num" data-val="2.3313">
+                <span>3.98</span> <span class="sub-score muted">(-2.3%)</span>
             </td>
-            <td data-sort-type="num" data-val="-7.7884">
-                <span class="down">-7.79</span><br>
-                <span class="sub-score down">63日 -13.0%</span>
+            <td data-sort-type="num" data-val="-7.8402">
+                <span class="down">-7.84</span> <span class="sub-score down">(-13%)</span>
             </td>
-            <td data-sort-type="num" data-val="-46.9969">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -47.0%</span>
+            <td data-sort-type="num" data-val="-46.9318">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-46.9%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-0.1485">-0.15%</td>
             <td data-sort-type="num" data-val="76.8452">76.85%</td>
@@ -2103,33 +1947,30 @@
             <td class="up" data-sort-type="num" data-val="963340">+963,340</td>
             <td class="down" data-sort-type="num" data-val="-984000">-984,000</td>
             <td class="down" data-sort-type="num" data-val="-39000">-39,000</td>
-            <td class="text-left" data-sort-type="text" data-val="🚫未過硬門檻 成交額不足"><span class="tag-warn">🚫 成交額不足</span><span class="tag-badge">🚫未過硬門檻</span></td>
+            <td class="text-left" data-sort-type="text" data-val="🚫未過硬門檻 成交額不足"><span class="tag-warn">🚫成交額不足</span><span class="tag-badge">🚫未過硬門檻</span></td>
         </tr>
         
-        <tr class="row-rejected" data-rssetup="0" data-resonance="0" data-sa="0" data-warn="1" data-signal="0" data-cr10="0" data-clean="0" data-search="09981 九方智投控股 金融科技">
+        <tr class="row-rejected" data-rssetup="0" data-resonance="0" data-sa="0" data-warn="1" data-other="0" data-signal="0" data-cr10="0" data-clean="0" data-search="09981 九方智投控股 金融科技">
             <td class="text-left" data-sort-type="text" data-val="09981 九方智投控股">
-                <strong>09981.HK</strong> 九方智投控股
+                <strong>09981</strong> 九方智投控股
                 <span class="sector-tag">金融科技</span>
             </td>
             <td data-sort-type="num" data-val="0.0000">
-                <span class="score-pill grade-REJECT">0 分 (REJECT)</span>
+                <span class="score-pill grade-REJECT">0 (REJECT)</span>
             </td>
             <td data-sort-type="num" data-val="0.0000">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0 / 0 / 0</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">0/0/0</span>
             </td>
-            <td data-sort-type="num" data-val="7.1450">7.14</td>
+            <td data-sort-type="num" data-val="7.1600">7.16</td>
             <td class="down" data-sort-type="num" data-val="-8.9930">-8.99%</td>
-            <td data-sort-type="num" data-val="1.1963">
-                <span>7.06</span><br>
-                <span class="sub-score muted">-1.2%</span>
+            <td data-sort-type="num" data-val="1.4033">
+                <span>7.06</span> <span class="sub-score muted">(-1.4%)</span>
             </td>
-            <td data-sort-type="num" data-val="-10.5889">
-                <span class="down">-10.59</span><br>
-                <span class="sub-score down">63日 -10.8%</span>
+            <td data-sort-type="num" data-val="-10.5621">
+                <span class="down">-10.56</span> <span class="sub-score down">(-11%)</span>
             </td>
-            <td data-sort-type="num" data-val="-69.1054">
-                <span class="sector-tag" style="margin-left:0;">非多頭</span><br>
-                <span class="sub-score muted">距高 -69.1%</span>
+            <td data-sort-type="num" data-val="-69.0405">
+                <span class="sector-tag" style="margin-left:0;">非S2</span> <span class="sub-score muted">-69.0%</span>
             </td>
             <td class="down" data-sort-type="num" data-val="-10.7935">-10.79%</td>
             <td data-sort-type="num" data-val="90.8445">90.84%</td>
@@ -2137,7 +1978,7 @@
             <td class="down" data-sort-type="num" data-val="-3595418">-3,595,418</td>
             <td class="up" data-sort-type="num" data-val="2631600">+2,631,600</td>
             <td class="down" data-sort-type="num" data-val="-22200">-22,200</td>
-            <td class="text-left" data-sort-type="text" data-val="🚫未過硬門檻 成交額不足"><span class="tag-warn">🚫 成交額不足</span><span class="tag-badge">🚫未過硬門檻</span></td>
+            <td class="text-left" data-sort-type="text" data-val="🚫未過硬門檻 成交額不足"><span class="tag-warn">🚫成交額不足</span><span class="tag-badge">🚫未過硬門檻</span></td>
         </tr>
         
         </tbody>
@@ -2171,6 +2012,7 @@
           else if (activeFilter === "clean") matchFilter = tr.dataset.clean === "1";
           else if (activeFilter === "resonance") matchFilter = tr.dataset.resonance === "1";
           else if (activeFilter === "rssetup") matchFilter = tr.dataset.rssetup === "1";
+          else if (activeFilter === "other") matchFilter = tr.dataset.other === "1";
           else if (activeFilter === "signal") matchFilter = tr.dataset.signal === "1";
           else if (activeFilter === "cr10") matchFilter = tr.dataset.cr10 === "1";
           else if (activeFilter === "warn") matchFilter = tr.dataset.warn === "1";
