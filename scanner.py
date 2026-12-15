@@ -882,7 +882,7 @@ def analyze_stock(
 
 
 # ==========================================
-# 6. 生成互動式 HTML 儀表板
+# 6. 生成緊湊單行互動式 HTML 儀表板
 # ==========================================
 def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
@@ -916,6 +916,20 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         )
     )
     clean_count = total_count - warn_count
+    other_count = sum(
+        1
+        for r in results_sorted
+        if (
+            not bool(
+                (r.get("reject_reasons") or [])
+                or (r.get("warn_tags") or [])
+                or r.get("is_suspicious")
+                or (not r.get("gate_pass", True))
+            )
+            and not bool(r.get("is_rs_setup"))
+            and not bool(r.get("is_resonance"))
+        )
+    )
 
     rows_html: list[str] = []
     for r in results_sorted:
@@ -951,6 +965,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         warn_tags = r.get("warn_tags") or []
         neutral_tags = r.get("neutral_tags") or []
         has_warn = bool(reject_reasons or warn_tags or r.get("is_suspicious") or (not gate_ok))
+        is_other = bool((not has_warn) and (not r.get("is_rs_setup")) and (not is_res))
 
         row_classes: list[str] = []
         if is_res:
@@ -963,16 +978,16 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         grade_cls = f"grade-{_html.escape(grade)}" if grade in {"S", "A", "B", "C", "REJECT"} else "grade-C"
 
         stage_html = (
-            '<span class="tag-badge">S2多頭</span>'
+            '<span class="tag-badge">S2</span>'
             if r.get("is_stage2")
-            else '<span class="sector-tag" style="margin-left:0;">非多頭</span>'
+            else '<span class="sector-tag" style="margin-left:0;">非S2</span>'
         )
 
         tags_list = list(r.get("tags") or [])
         if r.get("signal") and "隱蔽吸籌" not in tags_list:
             tags_list.insert(0, "隱蔽吸籌")
 
-        reject_html = "".join(f'<span class="tag-warn">🚫 {_html.escape(str(x))}</span>' for x in reject_reasons)
+        reject_html = "".join(f'<span class="tag-warn">🚫{_html.escape(str(x))}</span>' for x in reject_reasons)
         warn_html = "".join(f'<span class="tag-warn">{_html.escape(str(w))}</span>' for w in warn_tags)
         neutral_html = "".join(f'<span class="tag-neutral">{_html.escape(str(n))}</span>' for n in neutral_tags)
         normal_html = "".join(f'<span class="tag-badge">{_html.escape(str(t))}</span>' for t in tags_list)
@@ -985,6 +1000,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         sig_attr = "1" if r.get("signal") else "0"
         cr10_attr = "1" if cr10_chg_pct > 0 else "0"
         clean_attr = "1" if not has_warn else "0"
+        other_attr = "1" if is_other else "0"
 
         code_esc = _html.escape(str(r.get("stock_code", "")))
         name_esc = _html.escape(str(r.get("name", "")))
@@ -993,30 +1009,27 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         search_val = _html.escape(f"{code_esc} {name_esc} {sector_esc}".lower())
 
         rows_html.append(f"""
-        <tr{row_cls_attr} data-rssetup="{rs_attr}" data-resonance="{res_attr}" data-sa="{sa_attr}" data-warn="{warn_attr}" data-signal="{sig_attr}" data-cr10="{cr10_attr}" data-clean="{clean_attr}" data-search="{search_val}">
+        <tr{row_cls_attr} data-rssetup="{rs_attr}" data-resonance="{res_attr}" data-sa="{sa_attr}" data-warn="{warn_attr}" data-other="{other_attr}" data-signal="{sig_attr}" data-cr10="{cr10_attr}" data-clean="{clean_attr}" data-search="{search_val}">
             <td class="text-left" data-sort-type="text" data-val="{_html.escape((code_esc + ' ' + name_esc).lower())}">
-                {pulse_html}<strong>{code_esc}.HK</strong> {name_esc}
+                {pulse_html}<strong>{code_esc}</strong> {name_esc}
                 <span class="sector-tag">{sector_esc}</span>
             </td>
             <td data-sort-type="num" data-val="{total_score:.4f}">
-                <span class="score-pill {grade_cls}">{total_score:.0f} 分 ({grade_esc})</span>
+                <span class="score-pill {grade_cls}">{total_score:.0f} ({grade_esc})</span>
             </td>
             <td data-sort-type="num" data-val="{total_score:.4f}">
-                <span class="sub-score" title="籌碼 / 主力 / 技術RS">{r.get("score_ccass", 0)} / {r.get("score_smart", 0)} / {r.get("score_tech", 0)}</span>
+                <span class="sub-score" title="籌碼 / 主力 / 技術RS">{r.get("score_ccass", 0)}/{r.get("score_smart", 0)}/{r.get("score_tech", 0)}</span>
             </td>
             <td data-sort-type="num" data-val="{float(r.get('close', 0.0)):.4f}">{float(r.get("close", 0.0)):.2f}</td>
             <td class="{chg_cls}" data-sort-type="num" data-val="{price_chg_pct:.4f}">{price_chg_pct:+.2f}%</td>
             <td data-sort-type="num" data-val="{stop_loss_pct:.4f}">
-                <span>{stop_loss_price:.2f}</span><br>
-                <span class="sub-score {stop_cls}">-{stop_loss_pct:.1f}%</span>
+                <span>{stop_loss_price:.2f}</span> <span class="sub-score {stop_cls}">(-{stop_loss_pct:.1f}%)</span>
             </td>
             <td data-sort-type="num" data-val="{mrs_val:.4f}">
-                <span class="{mrs_cls}">{mrs_val:+.2f}</span><br>
-                <span class="sub-score {ex_cls}">63日 {excess_ret_63d:+.1f}%</span>
+                <span class="{mrs_cls}">{mrs_val:+.2f}</span> <span class="sub-score {ex_cls}">({excess_ret_63d:+.0f}%)</span>
             </td>
             <td data-sort-type="num" data-val="{dist_52w_high:.4f}">
-                {stage_html}<br>
-                <span class="sub-score {dist_cls}">距高 {dist_52w_high:.1f}%</span>
+                {stage_html} <span class="sub-score {dist_cls}">{dist_52w_high:.1f}%</span>
             </td>
             <td class="{smart_cls}" data-sort-type="num" data-val="{smart_ratio_pct:.4f}">{smart_ratio_pct:+.2f}%</td>
             <td data-sort-type="num" data-val="{cr10_pct:.4f}">{cr10_pct:.2f}%</td>
@@ -1031,7 +1044,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
     table_body = (
         "".join(rows_html)
         if rows_html
-        else '<tr><td colspan="15" style="text-align:center; padding:24px;">暫無數據（請確認港交所盤後數據已更新或檢查執行日誌）。</td></tr>'
+        else '<tr><td colspan="15" style="text-align:center; padding:18px;">暫無數據（請確認港交所盤後數據已更新或檢查執行日誌）。</td></tr>'
     )
 
     updated_esc = _html.escape(updated_at)
@@ -1042,6 +1055,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         "sa": sa_count,
         "warn": warn_count,
         "clean": clean_count,
+        "other": other_count,
     })
 
     html_doc = f"""<!DOCTYPE html>
@@ -1069,52 +1083,52 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 20px;
-      line-height: 1.45;
+      padding: 12px 16px;
+      line-height: 1.3;
     }}
-    .container {{ max-width: 1680px; margin: 0 auto; }}
+    .container {{ max-width: 1860px; margin: 0 auto; }}
     .header {{
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 8px 16px;
-      margin-bottom: 16px;
+      gap: 6px 14px;
+      margin-bottom: 10px;
     }}
-    h1 {{ margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.2px; }}
-    .meta {{ color: var(--muted); font-size: 0.86rem; }}
+    h1 {{ margin: 0; font-size: 1.25rem; font-weight: 700; }}
+    .meta {{ color: var(--muted); font-size: 0.78rem; }}
 
     .kpi-grid {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
     }}
     .kpi-card {{
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 13px 16px;
+      border-radius: 6px;
+      padding: 8px 12px;
     }}
-    .kpi-label {{ color: var(--muted); font-size: 0.82rem; margin-bottom: 4px; }}
-    .kpi-val {{ font-size: 1.38rem; font-weight: 700; }}
-    .kpi-sub {{ color: var(--muted); font-size: 0.76rem; margin-top: 2px; }}
+    .kpi-label {{ color: var(--muted); font-size: 0.75rem; }}
+    .kpi-val {{ font-size: 1.15rem; font-weight: 700; margin: 2px 0; }}
+    .kpi-sub {{ color: var(--muted); font-size: 0.70rem; }}
 
     .controls {{
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }}
     .btn {{
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 13px;
-      border-radius: 6px;
+      padding: 5px 10px;
+      border-radius: 5px;
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       transition: border-color 0.15s ease, background 0.15s ease;
     }}
     .btn:hover {{ background: var(--card-hover); border-color: #484f58; }}
@@ -1134,29 +1148,29 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.78rem;
       margin-left: auto;
-      min-width: 220px;
+      min-width: 190px;
     }}
     .search-box:focus {{ outline: none; border-color: var(--accent); }}
-    .visible-stat {{ color: var(--muted); font-size: 0.82rem; }}
+    .visible-stat {{ color: var(--muted); font-size: 0.76rem; }}
 
     .table-wrap {{
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 6px;
       background: var(--card);
     }}
     table {{
       width: 100%;
       border-collapse: collapse;
       white-space: nowrap;
-      font-size: 0.86rem;
+      font-size: 0.78rem;
     }}
     th, td {{
-      padding: 9px 11px;
+      padding: 5px 7px;
       text-align: right;
       border-bottom: 1px solid var(--border);
     }}
@@ -1172,7 +1186,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
       z-index: 1;
     }}
     th:hover {{ color: var(--text); background: #1a2029; }}
-    th .sort-ind {{ margin-left: 4px; font-size: 0.72rem; opacity: 0.65; }}
+    th .sort-ind {{ margin-left: 3px; font-size: 0.68rem; opacity: 0.65; }}
     th.sort-asc .sort-ind::after {{ content: "▲"; color: var(--up); opacity: 1; }}
     th.sort-desc .sort-ind::after {{ content: "▼"; color: var(--up); opacity: 1; }}
     th:not(.sort-asc):not(.sort-desc) .sort-ind::after {{ content: "⇅"; }}
@@ -1184,22 +1198,22 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
     .up {{ color: var(--up); font-weight: 600; }}
     .down {{ color: var(--down); font-weight: 600; }}
     .muted {{ color: var(--muted); }}
-    .sub-score {{ font-size: 0.76rem; color: var(--muted); }}
+    .sub-score {{ font-size: 0.71rem; color: var(--muted); }}
 
     .sector-tag {{
       display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      font-size: 0.72rem;
+      margin-left: 4px;
+      padding: 0 5px;
+      font-size: 0.68rem;
       color: var(--muted);
       background: rgba(139, 148, 158, 0.14);
-      border-radius: 4px;
+      border-radius: 3px;
     }}
     .score-pill {{
       display: inline-block;
-      padding: 2px 8px;
+      padding: 1px 6px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       border: 1px solid transparent;
     }}
@@ -1211,10 +1225,10 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
 
     .tag-badge, .tag-warn, .tag-neutral {{
       display: inline-block;
-      margin: 1px 4px 1px 0;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 0.73rem;
+      margin: 0 3px 0 0;
+      padding: 0 5px;
+      border-radius: 3px;
+      font-size: 0.68rem;
     }}
     .tag-badge {{
       color: var(--text);
@@ -1235,12 +1249,12 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
 
     .pulse-dot {{
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--up);
-      margin-right: 6px;
-      box-shadow: 0 0 8px var(--up);
+      margin-right: 4px;
+      box-shadow: 0 0 6px var(--up);
       vertical-align: middle;
     }}
   </style>
@@ -1249,14 +1263,14 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
   <div class="container">
     <div class="header">
       <h1>港股通 CCASS 籌碼與突破綜合評分系統</h1>
-      <div class="meta">最後更新：{updated_esc} ｜ 漲跌與淨流入：綠升紅跌（CCASS 已做 T+2 交易日對齊）</div>
+      <div class="meta">最後更新：{updated_esc} ｜ 綠升紅跌（CCASS T+2 對齊）</div>
     </div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">掃描總數</div>
         <div class="kpi-val">{total_count}</div>
-        <div class="kpi-sub">無異常/過門檻：{clean_count} 檔</div>
+        <div class="kpi-sub">過門檻 {clean_count} ＝ 蓄勢 {rs_setup_count} ＋ 其餘 {other_count}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">S / A 級候選池</div>
@@ -1274,18 +1288,24 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
         <div class="kpi-sub">MRS &gt; 0 且 Stage 2</div>
       </div>
       <div class="kpi-card">
+        <div class="kpi-label">其餘觀察池（無異常）</div>
+        <div class="kpi-val">{other_count}</div>
+        <div class="kpi-sub">過門檻但未入蓄勢/共振</div>
+      </div>
+      <div class="kpi-card">
         <div class="kpi-label">排雷警示 / 未過門檻</div>
         <div class="kpi-val down">{warn_count}</div>
-        <div class="kpi-sub">射倉、存倉、量價或流動性異常</div>
+        <div class="kpi-sub">射倉、存倉或流動性異常</div>
       </div>
     </div>
 
     <div class="controls">
-      <button type="button" class="btn active" data-filter="all">全部顯示</button>
+      <button type="button" class="btn active" data-filter="all">全部 ({total_count})</button>
       <button type="button" class="btn" data-filter="sa">S/A 級 ({sa_count})</button>
       <button type="button" class="btn" data-filter="clean">無異常/過門檻 ({clean_count})</button>
-      <button type="button" class="btn" data-filter="resonance">共振標的 ({resonance_count})</button>
-      <button type="button" class="btn" data-filter="rssetup">跑贏2800+蓄勢</button>
+      <button type="button" class="btn" data-filter="resonance">共振 ({resonance_count})</button>
+      <button type="button" class="btn" data-filter="rssetup">跑贏2800+蓄勢 ({rs_setup_count})</button>
+      <button type="button" class="btn" data-filter="other">其餘觀察池 ({other_count})</button>
       <button type="button" class="btn" data-filter="signal">隱蔽吸籌</button>
       <button type="button" class="btn" data-filter="cr10">CR10 增持</button>
       <button type="button" class="btn btn-warn" data-filter="warn">排雷警示 ({warn_count})</button>
@@ -1303,8 +1323,8 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
             <th data-col="3">現價<span class="sort-ind"></span></th>
             <th data-col="4">5日漲跌<span class="sort-ind"></span></th>
             <th data-col="5">參考止損<span class="sort-ind"></span></th>
-            <th data-col="6">MRS / 63日<span class="sort-ind"></span></th>
-            <th data-col="7">趨勢 / 距高<span class="sort-ind"></span></th>
+            <th data-col="6">MRS (63日)<span class="sort-ind"></span></th>
+            <th data-col="7">趨勢/距高<span class="sort-ind"></span></th>
             <th data-col="8">主力佔比<span class="sort-ind"></span></th>
             <th data-col="9">CR10<span class="sort-ind"></span></th>
             <th data-col="10">CR10變動<span class="sort-ind"></span></th>
@@ -1347,6 +1367,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
           else if (activeFilter === "clean") matchFilter = tr.dataset.clean === "1";
           else if (activeFilter === "resonance") matchFilter = tr.dataset.resonance === "1";
           else if (activeFilter === "rssetup") matchFilter = tr.dataset.rssetup === "1";
+          else if (activeFilter === "other") matchFilter = tr.dataset.other === "1";
           else if (activeFilter === "signal") matchFilter = tr.dataset.signal === "1";
           else if (activeFilter === "cr10") matchFilter = tr.dataset.cr10 === "1";
           else if (activeFilter === "warn") matchFilter = tr.dataset.warn === "1";
