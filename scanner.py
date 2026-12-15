@@ -136,7 +136,11 @@ def get_hkex_ggt_watchlist(
         hist = yf.download(tickers, period="7d", interval="1d", progress=False, group_by="ticker", threads=True)
         for t in tickers:
             try:
-                sub = hist[t] if (isinstance(hist.columns, pd.MultiIndex) and t in hist.columns.get_level_values(0)) else (hist if len(tickers) == 1 else pd.DataFrame())
+                sub = (
+                    hist[t]
+                    if (isinstance(hist.columns, pd.MultiIndex) and t in hist.columns.get_level_values(0))
+                    else (hist if len(tickers) == 1 else pd.DataFrame())
+                )
                 if sub.empty:
                     continue
                 sub = sub.dropna(subset=["Close", "Volume"])
@@ -281,7 +285,7 @@ def save_ccass_history(df: pd.DataFrame) -> None:
 
 
 # ==========================================
-# 3. 批次股價、2800.HK 相對強度、Stage 2 與波幅計算
+# 3. 股價、2800.HK 相對強度、Stage 2 與波幅計算
 # ==========================================
 def _build_indicators(raw_df: pd.DataFrame, bench_df: pd.DataFrame | None = None) -> pd.DataFrame:
     if raw_df is None or raw_df.empty:
@@ -412,6 +416,13 @@ def batch_fetch_price_histories(
             print(f"[WARN] 批次下載股價失敗 ({start}~{start + len(batch_codes)}): {exc}", flush=True)
 
     return result_map
+
+
+def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, days: int = 380) -> pd.DataFrame:
+    """相容既有外部匯入介面（如 backtest.py）：單檔抓取股價並計算指標。"""
+    ticker = f"{int(stock_code):04d}.HK"
+    raw = yf.download(ticker, period=f"{days}d", interval="1d", progress=False, auto_adjust=True)
+    return _build_indicators(raw, bench_df=bench_df)
 
 
 # ==========================================
