@@ -54,8 +54,8 @@ WATCHLIST: dict[str, dict[str, str]] = {
 }
 
 LOOKBACK_WINDOW = 5          # 滾動計算天數（5 個交易日）
-BOOTSTRAP_DAYS = 7           # 新入榜股票首次抓取交易日數（確保扣除 T+2 後具完整 5 日）
-MAX_EXTRA_GGT_STOCKS = 45    # 每日額外從港股通名單中篩選的活躍股上限
+BOOTSTRAP_DAYS = 6           # 新入榜股票首次抓取交易日數（扣除週末後加速）
+MAX_EXTRA_GGT_STOCKS = 30    # 每日額外從港股通名單中篩選的活躍股上限（可依需要改回 45）
 MIN_TURNOVER_HKD = 30_000_000.0
 HKT_TZ = timezone(timedelta(hours=8))
 
@@ -136,7 +136,9 @@ def get_hkex_ggt_watchlist(
         hist = yf.download(tickers, period="7d", interval="1d", progress=False, group_by="ticker", threads=True)
         for t in tickers:
             try:
-                sub = hist[t] if len(tickers) > 1 else hist
+                sub = hist[t] if (isinstance(hist.columns, pd.MultiIndex) and t in hist.columns.get_level_values(0)) else (hist if len(tickers) == 1 else pd.DataFrame())
+                if sub.empty:
+                    continue
                 sub = sub.dropna(subset=["Close", "Volume"])
                 if not sub.empty:
                     avg_tv = float((sub["Close"] * sub["Volume"]).tail(5).mean())
@@ -161,70 +163,98 @@ def get_hkex_ggt_watchlist(
 
 
 # ==========================================
-# 2. 港交所 CCASS 數據抓取與歷史紀錄管理
+# 2. 港交所 CCASS 數據抓取（支援表單狀態快取重用）
 # ==========================================
-def fetch_ccass_day(session: requests.Session, stock_code: str, date_str: str) -> tuple[pd.DataFrame, bool]:
-    try:
-        res_get = session.get(HKEX_URL, headers=HEADERS, timeout=(10, 30))
-        res_get.raise_for_status()
-        soup = BeautifulSoup(res_get.text, "html.parser")
+def _fetch_form_tokens(session: requests.Session) -> dict[str, str]:
+    res_get = session.get(HKEX_URL, headers=HEADERS, timeout=(8, 15))
+    res_get.raise_for_status()
+    soup = BeautifulSoup(res_get.text, "html.parser")
+    viewstate = soup.find("input", {"id": "__VIEWSTATE"})
+    viewstategen = soup.find("input", {"id": "__VIEWSTATEGENERATOR"})
+    eventval = soup.find("input", {"id": "__EVENTVALIDATION"})
+    return {
+        "__VIEWSTATE": viewstate["value"] if viewstate else "",
+        "__VIEWSTATEGENERATOR": viewstategen["value"] if viewstategen else "",
+        "__EVENTVALIDATION": eventval["value"] if eventval else "",
+    }
 
-        viewstate = soup.find("input", {"id": "__VIEWSTATE"})
-        viewstategen = soup.find("input", {"id": "__VIEWSTATEGENERATOR"})
-        eventval = soup.find("input", {"id": "__EVENTVALIDATION"})
 
-        payload = {
-            "__EVENTTARGET": "",
-            "__EVENTARGUMENT": "",
-            "__VIEWSTATE": viewstate["value"] if viewstate else "",
-            "__VIEWSTATEGENERATOR": viewstategen["value"] if viewstategen else "",
-            "__EVENTVALIDATION": eventval["value"] if eventval else "",
-            "today": datetime.now(HKT_TZ).strftime("%Y%m%d"),
-            "sortBy": "shareholding",
-            "sortDirection": "desc",
-            "alertMsg": "",
-            "txtShareholdingDate": date_str,
-            "txtStockCode": stock_code.zfill(5),
-            "txtStockName": "",
-            "txtParticipantID": "",
-            "txtParticipantName": "",
-            "btnSearch": "Search",
-        }
+def _parse_ccass_html(html_text: str, stock_code: str, date_str: str) -> pd.DataFrame:
+    post_soup = BeautifulSoup(html_text, "html.parser")
+    rows: list[dict[str, Any]] = []
+    table = post_soup.find("table", class_="table-scroll")
+    if not table or not table.find("tbody"):
+        return pd.DataFrame()
 
-        res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=(10, 30))
-        res_post.raise_for_status()
-        post_soup = BeautifulSoup(res_post.text, "html.parser")
+    for tr in table.find("tbody").find_all("tr"):
+        pid_td = tr.find("td", class_="col-participant-id")
+        sh_td = tr.find("td", class_="col-shareholding")
+        if not pid_td or not sh_td:
+            continue
 
-        rows: list[dict[str, Any]] = []
-        table = post_soup.find("table", class_="table-scroll")
-        if not table or not table.find("tbody"):
-            return pd.DataFrame(), True
+        pid_body = pid_td.find("div", class_="mobile-list-body")
+        sh_body = sh_td.find("div", class_="mobile-list-body")
+        broker_id = pid_body.get_text(strip=True) if pid_body else pid_td.get_text(strip=True)
+        shares_txt = sh_body.get_text(strip=True) if sh_body else sh_td.get_text(strip=True)
 
-        for tr in table.find("tbody").find_all("tr"):
-            pid_td = tr.find("td", class_="col-participant-id")
-            sh_td = tr.find("td", class_="col-shareholding")
-            if not pid_td or not sh_td:
+        shares_clean = re.sub(r"[^\d]", "", shares_txt)
+        if broker_id and shares_clean:
+            rows.append({
+                "stock_code": stock_code.zfill(5),
+                "ccass_date": date_str.replace("/", "-"),
+                "broker_id": broker_id,
+                "shares": int(shares_clean),
+            })
+
+    return pd.DataFrame(rows)
+
+
+def fetch_ccass_day(
+    session: requests.Session,
+    stock_code: str,
+    date_str: str,
+    cached_tokens: dict[str, str] | None = None,
+) -> tuple[pd.DataFrame, bool, dict[str, str] | None]:
+    tokens = dict(cached_tokens) if cached_tokens else None
+    today_str = datetime.now(HKT_TZ).strftime("%Y%m%d")
+    code5 = stock_code.zfill(5)
+
+    for attempt in range(2):
+        try:
+            if tokens is None or attempt == 1:
+                tokens = _fetch_form_tokens(session)
+
+            payload = {
+                "__EVENTTARGET": "",
+                "__EVENTARGUMENT": "",
+                "__VIEWSTATE": tokens.get("__VIEWSTATE", ""),
+                "__VIEWSTATEGENERATOR": tokens.get("__VIEWSTATEGENERATOR", ""),
+                "__EVENTVALIDATION": tokens.get("__EVENTVALIDATION", ""),
+                "today": today_str,
+                "sortBy": "shareholding",
+                "sortDirection": "desc",
+                "alertMsg": "",
+                "txtShareholdingDate": date_str,
+                "txtStockCode": code5,
+                "txtStockName": "",
+                "txtParticipantID": "",
+                "txtParticipantName": "",
+                "btnSearch": "Search",
+            }
+
+            res_post = session.post(HKEX_URL, data=payload, headers=HEADERS, timeout=(8, 15))
+            res_post.raise_for_status()
+            df_out = _parse_ccass_html(res_post.text, code5, date_str)
+            return df_out, True, tokens
+
+        except Exception as exc:
+            if attempt == 0:
+                tokens = None
                 continue
+            print(f"[WARN] Failed CCASS fetch for {code5} on {date_str}: {exc}", flush=True)
+            return pd.DataFrame(), False, None
 
-            pid_body = pid_td.find("div", class_="mobile-list-body")
-            sh_body = sh_td.find("div", class_="mobile-list-body")
-            broker_id = pid_body.get_text(strip=True) if pid_body else pid_td.get_text(strip=True)
-            shares_txt = sh_body.get_text(strip=True) if sh_body else sh_td.get_text(strip=True)
-
-            shares_clean = re.sub(r"[^\d]", "", shares_txt)
-            if broker_id and shares_clean:
-                rows.append({
-                    "stock_code": stock_code.zfill(5),
-                    "ccass_date": date_str.replace("/", "-"),
-                    "broker_id": broker_id,
-                    "shares": int(shares_clean),
-                })
-
-        return pd.DataFrame(rows), True
-
-    except Exception as exc:
-        print(f"[WARN] Failed CCASS fetch for {stock_code} on {date_str}: {exc}", flush=True)
-        return pd.DataFrame(), False
+    return pd.DataFrame(), False, None
 
 
 def load_ccass_history() -> pd.DataFrame:
@@ -251,32 +281,22 @@ def save_ccass_history(df: pd.DataFrame) -> None:
 
 
 # ==========================================
-# 3. 股價、2800.HK 相對強度、Stage 2 與波幅獲取
+# 3. 批次股價、2800.HK 相對強度、Stage 2 與波幅計算
 # ==========================================
-def fetch_benchmark_2800(days: int = 380) -> pd.DataFrame:
-    df = yf.download("2800.HK", period=f"{days}d", interval="1d", progress=False, auto_adjust=True)
-    if df.empty:
+def _build_indicators(raw_df: pd.DataFrame, bench_df: pd.DataFrame | None = None) -> pd.DataFrame:
+    if raw_df is None or raw_df.empty:
         return pd.DataFrame()
+    df = raw_df.copy()
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
     df = df.reset_index()
     date_col = "Date" if "Date" in df.columns else df.columns[0]
     df["trade_date"] = pd.to_datetime(df[date_col]).dt.strftime("%Y-%m-%d")
-    return df[["trade_date", "Close"]].rename(columns={"Close": "bench_close"}).dropna()
 
-
-def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, days: int = 380) -> pd.DataFrame:
-    ticker = f"{int(stock_code):04d}.HK"
-    df = yf.download(ticker, period=f"{days}d", interval="1d", progress=False, auto_adjust=True)
-    if df.empty:
+    needed = ["Open", "High", "Low", "Close", "Volume"]
+    if not all(col in df.columns for col in needed):
         return pd.DataFrame()
 
-    if isinstance(df.columns, pd.MultiIndex):
-        df.columns = df.columns.get_level_values(0)
-
-    df = df.reset_index()
-    date_col = "Date" if "Date" in df.columns else df.columns[0]
-    df["trade_date"] = pd.to_datetime(df[date_col]).dt.strftime("%Y-%m-%d")
     df = df[["trade_date", "Open", "High", "Low", "Close", "Volume"]].rename(
         columns={
             "Open": "open",
@@ -333,6 +353,65 @@ def fetch_price_history(stock_code: str, bench_df: pd.DataFrame | None = None, d
     df["close_pos"] = ((df["close"] - df["low"]) / day_range).fillna(0.5)
 
     return df
+
+
+def fetch_benchmark_2800(days: int = 380) -> pd.DataFrame:
+    df = yf.download("2800.HK", period=f"{days}d", interval="1d", progress=False, auto_adjust=True)
+    if df.empty:
+        return pd.DataFrame()
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    df = df.reset_index()
+    date_col = "Date" if "Date" in df.columns else df.columns[0]
+    df["trade_date"] = pd.to_datetime(df[date_col]).dt.strftime("%Y-%m-%d")
+    return df[["trade_date", "Close"]].rename(columns={"Close": "bench_close"}).dropna()
+
+
+def batch_fetch_price_histories(
+    stock_codes: list[str],
+    bench_df: pd.DataFrame | None = None,
+    days: int = 380,
+    chunk_size: int = 25,
+) -> dict[str, pd.DataFrame]:
+    result_map: dict[str, pd.DataFrame] = {}
+    if not stock_codes:
+        return result_map
+
+    for start in range(0, len(stock_codes), chunk_size):
+        batch_codes = stock_codes[start : start + chunk_size]
+        tickers = [f"{int(c):04d}.HK" for c in batch_codes]
+        code_by_ticker = {f"{int(c):04d}.HK": c for c in batch_codes}
+
+        try:
+            hist = yf.download(
+                tickers,
+                period=f"{days}d",
+                interval="1d",
+                progress=False,
+                auto_adjust=True,
+                group_by="ticker",
+                threads=True,
+            )
+            if hist is None or hist.empty:
+                continue
+
+            if len(tickers) == 1:
+                t = tickers[0]
+                built = _build_indicators(hist, bench_df=bench_df)
+                if not built.empty:
+                    result_map[code_by_ticker[t]] = built
+            else:
+                top_cols = set(hist.columns.get_level_values(0)) if isinstance(hist.columns, pd.MultiIndex) else set()
+                for t in tickers:
+                    if t not in top_cols:
+                        continue
+                    built = _build_indicators(hist[t], bench_df=bench_df)
+                    if not built.empty:
+                        result_map[code_by_ticker[t]] = built
+        except Exception as exc:
+            print(f"[WARN] 批次下載股價失敗 ({start}~{start + len(batch_codes)}): {exc}", flush=True)
+
+    return result_map
 
 
 # ==========================================
@@ -1338,7 +1417,7 @@ def generate_html(results: list[dict[str, Any]], updated_at: str) -> None:
 
 
 # ==========================================
-# 7. 主執行流程
+# 7. 主執行流程（批次抓價 + 跳過週末 + 每5檔進度）
 # ==========================================
 def main() -> None:
     universe = get_hkex_ggt_watchlist(WATCHLIST, MAX_EXTRA_GGT_STOCKS)
@@ -1348,37 +1427,44 @@ def main() -> None:
     if bench_df.empty:
         print("[WARN] 2800.HK 基準資料為空，MRS 將以 0.0 計算。", flush=True)
 
-    candidate_dates = [
-        (datetime.now(HKT_TZ) - timedelta(days=offset)).strftime("%Y/%m/%d")
-        for offset in range(14)
-    ]
+    price_map = batch_fetch_price_histories(list(universe.keys()), bench_df=bench_df, days=380, chunk_size=25)
+
+    now_hkt = datetime.now(HKT_TZ)
+    candidate_dates: list[str] = []
+    for offset in range(14):
+        dt_cand = now_hkt - timedelta(days=offset)
+        if dt_cand.weekday() < 5:  # 跳過週六、週日
+            candidate_dates.append(dt_cand.strftime("%Y/%m/%d"))
 
     new_frames: list[pd.DataFrame] = []
     results: list[dict[str, Any]] = []
+    cached_tokens: dict[str, str] | None = None
 
     with requests.Session() as session:
         for idx, (stock_code, meta) in enumerate(universe.items(), start=1):
-            if idx % 10 == 1 or idx == len(universe):
+            if idx % 5 == 1 or idx == len(universe):
                 print(f"[PROGRESS] 掃描進度：{idx}/{len(universe)}（{stock_code}.HK {meta['name']}）", flush=True)
 
-            price_df = fetch_price_history(stock_code, bench_df=bench_df, days=380)
+            price_df = price_map.get(stock_code, pd.DataFrame())
             if price_df.empty:
                 continue
 
             stock_hist = history_df[history_df["stock_code"] == stock_code].copy()
             existing_days = set(stock_hist["ccass_date"].unique()) if not stock_hist.empty else set()
-            target_fetch_count = BOOTSTRAP_DAYS if len(existing_days) < LOOKBACK_WINDOW else 3
+            target_fetch_count = BOOTSTRAP_DAYS if len(existing_days) < LOOKBACK_WINDOW else 2
 
             fetched_for_stock = 0
             for d_str in candidate_dates:
                 norm_d = d_str.replace("/", "-")
                 if norm_d in existing_days:
                     continue
-                df_day, ok = fetch_ccass_day(session, stock_code, d_str)
+                df_day, ok, cached_tokens = fetch_ccass_day(
+                    session, stock_code, d_str, cached_tokens=cached_tokens
+                )
                 if ok and not df_day.empty:
                     new_frames.append(df_day)
                     fetched_for_stock += 1
-                time.sleep(random.uniform(0.35, 0.85))
+                time.sleep(random.uniform(0.15, 0.35))
                 if fetched_for_stock >= target_fetch_count:
                     break
 
