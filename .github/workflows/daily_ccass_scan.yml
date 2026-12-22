@@ -1,4 +1,82 @@
 name: Daily HKEX CCASS Accumulation Scan
+name: Daily HKEX CCASS Accumulation Scan
+
+on:
+  schedule:
+    - cron: '0 12 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  scan-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run CCASS Accumulation Scanner
+        run: |
+          python -u scanner.py
+          python -u backtest.py
+
+      - name: Verify docs output
+        run: |
+          test -d docs
+          ls -la docs/
+
+      - name: Commit and push cache and report
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add docs/ data/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update CCASS report $(date +'%Y-%m-%d')"
+            git pull --rebase --autostash origin ${{ github.ref_name }}
+            git push
+          fi
+
+  deploy-pages:
+    needs: scan-and-push
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
 on:
   schedule:
