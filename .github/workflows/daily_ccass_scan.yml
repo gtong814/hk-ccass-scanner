@@ -2,6 +2,7 @@ name: Daily HKEX CCASS Accumulation Scan
 
 on:
   schedule:
+    # 逢週一至週五 12:00 UTC (即香港時間 20:00) 自動運行
     - cron: '0 12 * * 1-5'
   workflow_dispatch:
 
@@ -69,7 +70,7 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: docs
 
