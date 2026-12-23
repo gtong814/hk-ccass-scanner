@@ -10,7 +10,6 @@
     .container { max-width: 1320px; margin: 0 auto; }
     .top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
     .back-btn { background:var(--card); color:var(--up); border:1px solid var(--up); padding:8px 14px; border-radius:6px; text-decoration:none; font-size:0.88rem; font-weight:600; }
-    .back-btn:hover { background:rgba(63,185,80,0.15); }
     .meta { color:var(--muted); font-size:0.86rem; margin-bottom:18px; }
     .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:20px; }
     .kpi-card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; }
@@ -36,18 +35,18 @@
       <h1 style="margin:0; font-size:1.5rem;">📊 CCASS 評分策略歷史回測報告</h1>
       <a href="./index.html" class="back-btn">← 返回即時掃描儀表板</a>
     </div>
-    <div class="meta">最後更新：2026-12-23 07:58 HKT ｜ 買入條件：綜合評分 ≥ 55 分（嚴格按 T+2 晚間公佈後於 T+3 收市買入計算，無未來函數）</div>
+    <div class="meta">最後更新：2026-12-23 08:34 HKT ｜ 買入條件：綜合評分 ≥ 55 分（嚴格按 T+2 晚間公佈後於 T+3 收市買入計算，無未來函數）</div>
     <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-label">持有 5 個交易日表現</div>
-              <div class="kpi-val muted">累積樣本中...</div>
-              <div class="sub-info">隨每日 CCASS 數據累積自動更新</div>
+              <div class="kpi-label">持有 5 個交易日表現（樣本 17 筆）</div>
+              <div class="kpi-val up">勝率 41.2% ｜ 均回報 +0.19%</div>
+              <div class="sub-info">最佳 <span class="up">+5.40%</span> ｜ 最差 <span class="down">-4.42%</span></div>
             </div>
             
             <div class="kpi-card">
-              <div class="kpi-label">持有 10 個交易日表現</div>
-              <div class="kpi-val muted">累積樣本中...</div>
-              <div class="sub-info">隨每日 CCASS 數據累積自動更新</div>
+              <div class="kpi-label">持有 10 個交易日表現（樣本 3 筆）</div>
+              <div class="kpi-val up">勝率 66.7% ｜ 均回報 +1.06%</div>
+              <div class="sub-info">最佳 <span class="up">+4.72%</span> ｜ 最差 <span class="down">-3.50%</span></div>
             </div>
             
             <div class="kpi-card">
@@ -71,7 +70,317 @@
             <th>持有 20 日回報</th>
           </tr>
         </thead>
-        <tbody><tr><td colspan="9" style="text-align:center; padding:28px; color:#8b949e;">目前快取天數內尚無觸發紀錄，隨著每日 GitHub Actions 自動累積歷史籌碼數據，勝率統計將自動呈現於此。</td></tr></tbody>
+        <tbody>
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-21</td>
+              <td>2026-12-22</td>
+              <td>$5.74</td>
+              <td><strong>63 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01398.HK</strong> 01398.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-21</td>
+              <td>2026-12-22</td>
+              <td>$7.89</td>
+              <td><strong>55 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-18</td>
+              <td>2026-12-21</td>
+              <td>$5.72</td>
+              <td><strong>62 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>02020.HK</strong> 02020.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-18</td>
+              <td>2026-12-21</td>
+              <td>$78.10</td>
+              <td><strong>62 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>02020.HK</strong> 02020.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-17</td>
+              <td>2026-12-18</td>
+              <td>$78.60</td>
+              <td><strong>63 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>09633.HK</strong> 09633.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-17</td>
+              <td>2026-12-18</td>
+              <td>$48.68</td>
+              <td><strong>62 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-17</td>
+              <td>2026-12-18</td>
+              <td>$5.86</td>
+              <td><strong>61 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>02020.HK</strong> 02020.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-16</td>
+              <td>2026-12-17</td>
+              <td>$78.45</td>
+              <td><strong>64 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-16</td>
+              <td>2026-12-17</td>
+              <td>$5.82</td>
+              <td><strong>63 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>09633.HK</strong> 09633.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-16</td>
+              <td>2026-12-17</td>
+              <td>$48.40</td>
+              <td><strong>62 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01088.HK</strong> 01088.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-16</td>
+              <td>2026-12-17</td>
+              <td>$41.00</td>
+              <td><strong>56 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-15</td>
+              <td>2026-12-16</td>
+              <td>$5.84</td>
+              <td><strong>64 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01088.HK</strong> 01088.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-15</td>
+              <td>2026-12-16</td>
+              <td>$41.42</td>
+              <td><strong>61 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>00941.HK</strong> 00941.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-15</td>
+              <td>2026-12-16</td>
+              <td>$77.70</td>
+              <td><strong>60 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="muted">未滿期</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-14</td>
+              <td>2026-12-15</td>
+              <td>$5.89</td>
+              <td><strong>62 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="down">-2.63%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01088.HK</strong> 01088.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-14</td>
+              <td>2026-12-15</td>
+              <td>$40.40</td>
+              <td><strong>61 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="up">+2.13%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-11</td>
+              <td>2026-12-14</td>
+              <td>$5.95</td>
+              <td><strong>63 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="down">-3.78%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>09633.HK</strong> 09633.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-11</td>
+              <td>2026-12-14</td>
+              <td>$48.76</td>
+              <td><strong>61 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="down">-1.44%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>00144.HK</strong> 招商局港口 <span class="sector-tag">港口物流</span></td>
+              <td>2026-12-11</td>
+              <td>2026-12-14</td>
+              <td>$18.19</td>
+              <td><strong>55 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="up">+4.01%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01177.HK</strong> 中國生物製藥 <span class="sector-tag">生物醫藥</span></td>
+              <td>2026-12-10</td>
+              <td>2026-12-11</td>
+              <td>$6.03</td>
+              <td><strong>68 分</strong></td>
+              <td class="text-left"><span class="badge-res">🔥 共振突破</span></td>
+              <td class="up">+2.82%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-10</td>
+              <td>2026-12-11</td>
+              <td>$5.91</td>
+              <td><strong>60 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="down">-0.85%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>09633.HK</strong> 09633.HK <span class="sector-tag">港股通</span></td>
+              <td>2026-12-10</td>
+              <td>2026-12-11</td>
+              <td>$48.80</td>
+              <td><strong>58 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="down">-0.25%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>00144.HK</strong> 招商局港口 <span class="sector-tag">港口物流</span></td>
+              <td>2026-12-10</td>
+              <td>2026-12-11</td>
+              <td>$17.96</td>
+              <td><strong>55 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="up">+5.40%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01177.HK</strong> 中國生物製藥 <span class="sector-tag">生物醫藥</span></td>
+              <td>2026-12-09</td>
+              <td>2026-12-10</td>
+              <td>$6.00</td>
+              <td><strong>67 分</strong></td>
+              <td class="text-left"><span class="badge-res">🔥 共振突破</span></td>
+              <td class="up">+1.00%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-09</td>
+              <td>2026-12-10</td>
+              <td>$5.91</td>
+              <td><strong>63 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="down">-1.69%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01177.HK</strong> 中國生物製藥 <span class="sector-tag">生物醫藥</span></td>
+              <td>2026-12-08</td>
+              <td>2026-12-09</td>
+              <td>$6.02</td>
+              <td><strong>66 分</strong></td>
+              <td class="text-left"><span class="badge-res">🔥 共振突破</span></td>
+              <td class="down">-0.50%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-08</td>
+              <td>2026-12-09</td>
+              <td>$5.64</td>
+              <td><strong>63 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="up">+3.55%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01093.HK</strong> 石藥集團 <span class="sector-tag">生物醫藥</span></td>
+              <td>2026-12-08</td>
+              <td>2026-12-09</td>
+              <td>$8.60</td>
+              <td><strong>58 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="down">-4.42%</td><td class="muted">未滿期</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01177.HK</strong> 中國生物製藥 <span class="sector-tag">生物醫藥</span></td>
+              <td>2026-12-07</td>
+              <td>2026-12-08</td>
+              <td>$6.03</td>
+              <td><strong>58 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="down">-1.74%</td><td class="up">+4.72%</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01766.HK</strong> 中國中車 <span class="sector-tag">軌交裝備</span></td>
+              <td>2026-12-07</td>
+              <td>2026-12-08</td>
+              <td>$5.62</td>
+              <td><strong>56 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="up">+4.71%</td><td class="up">+1.96%</td><td class="muted">未滿期</td>
+            </tr>
+            
+            <tr>
+              <td class="text-left"><strong>01093.HK</strong> 石藥集團 <span class="sector-tag">生物醫藥</span></td>
+              <td>2026-12-07</td>
+              <td>2026-12-08</td>
+              <td>$8.56</td>
+              <td><strong>55 分</strong></td>
+              <td class="text-left"><span class="badge-norm">高分達標</span></td>
+              <td class="down">-3.15%</td><td class="down">-3.50%</td><td class="muted">未滿期</td>
+            </tr>
+            </tbody>
       </table>
     </div>
   </div>
