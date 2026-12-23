@@ -1,16 +1,20 @@
-import pandas as pd
-import numpy as np
+from __future__ import annotations
+
+import html as _html
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
+
+import numpy as np
+import pandas as pd
 
 from scanner import (
-    WATCHLIST,
     BROKER_MAP,
-    LOOKBACK_WINDOW,
-    HISTORY_FILE,
     DOCS_DIR,
-    fetch_price_history,
+    HISTORY_FILE,
+    LOOKBACK_WINDOW,
+    WATCHLIST,
     calculate_breakout_score,
+    fetch_benchmark_2800,
+    fetch_price_history,
 )
 
 # ==========================================
@@ -26,10 +30,13 @@ def run_stock_backtest(stock_code: str, meta: dict, price_df: pd.DataFrame, ccas
     if price_df.empty or ccass_df.empty or len(price_df) < 30:
         return []
 
+    code5 = str(stock_code).zfill(5)
     ccass_df = ccass_df.copy()
     ccass_df["shares"] = pd.to_numeric(ccass_df["shares"], errors="coerce").fillna(0).astype("int64")
 
     trading_dates = price_df["trade_date"].sort_values().unique()
+    if len(trading_dates) < 3:
+        return []
     date_map = {trading_dates[i]: trading_dates[i - 2] for i in range(2, len(trading_dates))}
 
     cr10_records = []
@@ -64,6 +71,8 @@ def run_stock_backtest(stock_code: str, meta: dict, price_df: pd.DataFrame, ccas
     merged["group"] = merged["broker_id"].map(BROKER_MAP).fillna("OTHER")
     merged["is_noise"] = merged["net_change"].abs() > (merged["volume"] * 0.85)
     clean = merged[~merged["is_noise"]].copy()
+    if clean.empty:
+        return []
 
     daily = clean.pivot_table(
         index=["trade_date", "close", "volume"],
@@ -85,21 +94,20 @@ def run_stock_backtest(stock_code: str, meta: dict, price_df: pd.DataFrame, ccas
     daily["north_cum"] = daily["NORTHBOUND"].rolling(LOOKBACK_WINDOW).sum()
     daily["retail_cum"] = daily["RETAIL"].rolling(LOOKBACK_WINDOW).sum()
     daily["vol_cum"] = daily["volume"].rolling(LOOKBACK_WINDOW).sum()
-    daily["smart_ratio"] = (daily["inst_cum"] + daily["north_cum"]) / daily["vol_cum"]
+    daily["smart_ratio"] = (daily["inst_cum"] + daily["north_cum"]) / daily["vol_cum"].replace(0, np.nan)
 
     trades = []
-    price_indexed = price_df.set_index("trade_date")
+    date_to_pos = {d: idx for idx, d in enumerate(price_df["trade_date"])}
 
     for i in range(LOOKBACK_WINDOW, len(daily)):
         row = daily.iloc[i]
         t_date = row["trade_date"]
-
-        if t_date not in price_indexed.index:
+        if t_date not in date_to_pos:
             continue
-        p_idx = price_df.index[price_df["trade_date"] == t_date][0]
+
+        p_idx = date_to_pos[t_date]
         signal_idx = p_idx + 2
         entry_idx = p_idx + 3
-
         if entry_idx >= len(price_df):
             continue
 
@@ -117,17 +125,27 @@ def run_stock_backtest(stock_code: str, meta: dict, price_df: pd.DataFrame, ccas
         p_ref = float(cr10_sub.iloc[ref_i]["participants"])
         part_chg_pct = ((p_now - p_ref) / p_ref * 100.0) if p_ref > 0 else 0.0
 
+        sig_close = float(signal_row["close"])
+        sig_ma50 = signal_row.get("ma50", np.nan)
+        sig_ma200 = signal_row.get("ma200", np.nan)
+        is_stage2 = bool(pd.notna(sig_ma50) and pd.notna(sig_ma200) and sig_close > sig_ma50 > sig_ma200)
+        mrs_val = float(signal_row.get("mrs", 0.0)) if pd.notna(signal_row.get("mrs", 0.0)) else 0.0
+
         score_info = calculate_breakout_score(
             cr10_chg=cr10_chg,
             part_chg_pct=part_chg_pct,
-            smart_ratio=float(row["smart_ratio"] or 0),
+            smart_ratio=float(row["smart_ratio"] or 0.0) if pd.notna(row["smart_ratio"]) else 0.0,
             north_net=int(row["north_cum"]),
             retail_net=int(row["retail_cum"]),
-            atr_ratio=float(signal_row["atr_ratio"]),
-            close_price=float(signal_row["close"]),
-            high20_prev=signal_row["high20_prev"],
-            vol_ratio=float(signal_row["vol_ratio"]),
-            close_pos=float(signal_row["close_pos"]),
+            atr_ratio=float(signal_row.get("atr_ratio", 1.0)),
+            close_price=sig_close,
+            high20_prev=signal_row.get("high20_prev", np.nan),
+            vol_ratio=float(signal_row.get("vol_ratio", 1.0)),
+            close_pos=float(signal_row.get("close_pos", 0.5)),
+            mrs=mrs_val,
+            is_stage2=is_stage2,
+            dist_52w_high=float(signal_row.get("dist_52w_high", -99.0)) if pd.notna(signal_row.get("dist_52w_high", np.nan)) else -99.0,
+            vol_dry_ratio=float(signal_row.get("vol_dry_ratio", 1.0)),
         )
 
         if score_info["total"] < MIN_TOTAL_SCORE:
@@ -136,7 +154,7 @@ def run_stock_backtest(stock_code: str, meta: dict, price_df: pd.DataFrame, ccas
             continue
 
         trade_record = {
-            "stock_code": stock_code,
+            "stock_code": code5,
             "name": meta["name"],
             "sector": meta["sector"],
             "signal_date": signal_row["trade_date"],
@@ -150,8 +168,7 @@ def run_stock_backtest(stock_code: str, meta: dict, price_df: pd.DataFrame, ccas
             exit_idx = entry_idx + h
             if exit_idx < len(price_df):
                 exit_price = float(price_df.iloc[exit_idx]["close"])
-                ret_pct = ((exit_price - entry_price) / entry_price) * 100.0
-                trade_record[f"ret_{h}d"] = round(ret_pct, 2)
+                trade_record[f"ret_{h}d"] = round(((exit_price - entry_price) / entry_price) * 100.0, 2)
             else:
                 trade_record[f"ret_{h}d"] = np.nan
 
@@ -167,10 +184,7 @@ def generate_backtest_html(all_trades: list[dict], updated_at: str) -> None:
     summary_cards = []
     for h in HOLDING_PERIODS:
         col = f"ret_{h}d"
-        if not res_df.empty and col in res_df.columns:
-            valid = res_df[col].dropna()
-        else:
-            valid = pd.Series(dtype=float)
+        valid = res_df[col].dropna() if (not res_df.empty and col in res_df.columns) else pd.Series(dtype=float)
 
         if not valid.empty:
             win_rate = (valid > 0).mean() * 100.0
@@ -210,17 +224,20 @@ def generate_backtest_html(all_trades: list[dict], updated_at: str) -> None:
 
             rows_html.append(f"""
             <tr>
-              <td class="text-left"><strong>{r['stock_code']}.HK</strong> {r['name']} <span class="sector-tag">{r['sector']}</span></td>
-              <td>{r['signal_date']}</td>
-              <td>{r['entry_date']}</td>
-              <td>${r['entry_price']:.2f}</td>
+              <td class="text-left"><strong>{_html.escape(str(r['stock_code']))}.HK</strong> {_html.escape(str(r['name']))} <span class="sector-tag">{_html.escape(str(r['sector']))}</span></td>
+              <td>{_html.escape(str(r['signal_date']))}</td>
+              <td>{_html.escape(str(r['entry_date']))}</td>
+              <td>${float(r['entry_price']):.2f}</td>
               <td><strong>{int(r['score'])} 分</strong></td>
               <td class="text-left">{res_badge}</td>
               {''.join(ret_cells)}
             </tr>
             """)
 
-    table_body = "".join(rows_html) if rows_html else '<tr><td colspan="9" style="text-align:center; padding:28px; color:#8b949e;">目前快取天數內尚無觸發紀錄，隨著每日 GitHub Actions 自動累積歷史籌碼數據，勝率統計將自動呈現於此。</td></tr>'
+    table_body = "".join(rows_html) if rows_html else (
+        '<tr><td colspan="9" style="text-align:center; padding:28px; color:#8b949e;">'
+        '目前快取天數內尚無觸發紀錄，隨著每日 GitHub Actions 自動累積歷史籌碼數據，勝率統計將自動呈現於此。</td></tr>'
+    )
 
     html = f"""<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -234,7 +251,6 @@ def generate_backtest_html(all_trades: list[dict], updated_at: str) -> None:
     .container {{ max-width: 1320px; margin: 0 auto; }}
     .top-bar {{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; }}
     .back-btn {{ background:var(--card); color:var(--up); border:1px solid var(--up); padding:8px 14px; border-radius:6px; text-decoration:none; font-size:0.88rem; font-weight:600; }}
-    .back-btn:hover {{ background:rgba(63,185,80,0.15); }}
     .meta {{ color:var(--muted); font-size:0.86rem; margin-bottom:18px; }}
     .kpi-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:20px; }}
     .kpi-card {{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; }}
@@ -260,7 +276,7 @@ def generate_backtest_html(all_trades: list[dict], updated_at: str) -> None:
       <h1 style="margin:0; font-size:1.5rem;">📊 CCASS 評分策略歷史回測報告</h1>
       <a href="./index.html" class="back-btn">← 返回即時掃描儀表板</a>
     </div>
-    <div class="meta">最後更新：{updated_at} HKT ｜ 買入條件：綜合評分 ≥ {MIN_TOTAL_SCORE} 分（嚴格按 T+2 晚間公佈後於 T+3 收市買入計算，無未來函數）</div>
+    <div class="meta">最後更新：{_html.escape(updated_at)} HKT ｜ 買入條件：綜合評分 ≥ {MIN_TOTAL_SCORE} 分（嚴格按 T+2 晚間公佈後於 T+3 收市買入計算，無未來函數）</div>
     <div class="kpi-grid">{''.join(summary_cards)}</div>
     <div class="table-wrap">
       <table>
@@ -288,7 +304,7 @@ def generate_backtest_html(all_trades: list[dict], updated_at: str) -> None:
     print(f"[INFO] Backtest HTML report written to {OUTPUT_BACKTEST_HTML}", flush=True)
 
 
-def main():
+def main() -> None:
     hkt = timezone(timedelta(hours=8))
     updated_at = datetime.now(hkt).strftime("%Y-%m-%d %H:%M")
 
@@ -297,21 +313,20 @@ def main():
         return
 
     history_df = pd.read_csv(HISTORY_FILE, dtype={"stock_code": str, "broker_id": str})
+    history_df["stock_code"] = history_df["stock_code"].str.zfill(5)
     all_codes = sorted(history_df["stock_code"].unique())
+
+    bench_df = fetch_benchmark_2800(days=380)
     all_trades = []
 
     for code in all_codes:
         meta = WATCHLIST.get(code, {"name": f"{code}.HK", "sector": "港股通"})
-        price_df = fetch_price_history(code, days=180)
+        price_df = fetch_price_history(code, bench_df=bench_df, days=380)
         stock_ccass = history_df[history_df["stock_code"] == code]
         trades = run_stock_backtest(code, meta, price_df, stock_ccass)
         all_trades.extend(trades)
 
     generate_backtest_html(all_trades, updated_at)
-
-if __name__ == "__main__":
-    main()
-
 
 
 if __name__ == "__main__":
